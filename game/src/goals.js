@@ -1,8 +1,10 @@
 import { LEVELS, saveStars } from './levels.js';
 
 export function updateGapGoal(state) {
-  if (state.reached || state.levelIndex === 4) return false;
-  const cart = state.world.parts.find(part => part.plugin.kind === 'girder');
+  if (state.reached || state.levelIndex === 6) return false;
+  const cart = state.world.parts.find(part => state.levelIndex === 4
+    ? part.plugin.vehicle
+    : part.plugin.kind === 'girder');
   if (!cart) return false;
   const level = LEVELS[state.levelIndex];
   let complete = cart.position.x >= level.target;
@@ -12,6 +14,9 @@ export function updateGapGoal(state) {
   } else if (state.levelIndex === 1) {
     const bell = state.world.parts.find(part => part.plugin.kind === 'wheel' && part.position.x > 900);
     complete = Boolean(bell && bell.position.y > 500);
+  } else if (state.levelIndex === 5) {
+    const tower = state.world.parts.filter(part => part.plugin.kind === 'stone' && part.position.x > 900);
+    complete = tower.length > 0 && tower.some(part => part.position.y > 580 || Math.abs(part.angle) > .55);
   }
   if (!complete) return false;
   state.reached = true;

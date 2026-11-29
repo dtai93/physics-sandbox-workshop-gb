@@ -5,8 +5,8 @@ export function connectParts(world, a, b, point) {
   const joint = Constraint.create({
     bodyA: a,
     bodyB: b,
-    pointA: Vector.sub(point, a.position),
-    pointB: Vector.sub(point, b.position),
+    pointA: Vector.rotate(Vector.sub(point, a.position), -a.angle),
+    pointB: Vector.rotate(Vector.sub(point, b.position), -b.angle),
     length: 0,
     stiffness: .92,
     damping: .08,
@@ -14,6 +14,7 @@ export function connectParts(world, a, b, point) {
   });
   joint.plugin.strength = Math.min(a.plugin.strength, b.plugin.strength) * 5;
   joint.plugin.load = 0;
+  joint.plugin.id = `J${world.nextJointId++}`;
   world.joints.push(joint);
   Composite.add(world.engine.world, joint);
   return joint;
@@ -27,12 +28,17 @@ export function updateJointStress(world, onSnap) {
     const pointB=vector.add(joint.bodyB.position,vector.rotate(joint.pointB,joint.bodyB.angle));
     const stretch=Math.abs(vector.magnitude(vector.sub(pointB,pointA))-joint.length);
     const limit=joint.plugin.strength*110+12;
-    joint.plugin.load=Math.min(1,stretch/limit);
+    joint.plugin.load=stretch/limit;
     if (stretch > limit) {
       world.joints.splice(i, 1);
       Composite.remove(world.engine.world, joint);
       world.broken++;
-      onSnap(joint.pointA.x + joint.bodyA.position.x, joint.pointA.y + joint.bodyA.position.y);
+      const x=joint.pointA.x + joint.bodyA.position.x;
+      const y=joint.pointA.y + joint.bodyA.position.y;
+      const failure={id:joint.plugin.id,a:joint.bodyA.plugin.kind,b:joint.bodyB.plugin.kind,
+        load:Math.max(1,stretch*.08),percent:Math.round(stretch/limit*100),time:world.elapsed,x,y};
+      world.failures.push(failure);
+      onSnap(x,y,failure);
     }
   }
 }

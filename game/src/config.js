@@ -1,5 +1,5 @@
 export const WIDTH = 1280;
-export const HEIGHT = 720;
+export const HEIGHT = 800;
 export const STEP_MS = 1000 / 60;
 export const GRID = 24;
 export const GRAVITY = 1.05;

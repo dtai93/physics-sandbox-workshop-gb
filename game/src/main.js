@@ -19,9 +19,10 @@ import { drawScreens, handleScreenClick, handleScreenKey } from './screens.js';
 
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
 const seed=Number(new URLSearchParams(location.search).get('seed')||1)>>>0;
+const shot=new URLSearchParams(location.search).get('shot');
 const random=seededRandom(seed),particles=[];
 const audio=createAudio();
-let state=createGameState(),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
+let state=createGameState(shot==='cover'||shot==='build'?4:shot==='collapse'?5:0),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
 
 function bindCollisions(){
   installCollisions(state.world,(x,y)=>burst(particles,x,y,'#d9b178',7,random));
@@ -44,7 +45,10 @@ installInput(canvas,state,{
   toggle:()=>{toggleSimulation(state);accumulator=0;},
   reset,
   selectKey:key=>{const match=Object.entries(CATALOG).find(([,part])=>part.key===key);if(match)state.selected=match[0];},
-  toolbar:point=>chooseToolbar(state,point),
+  toolbar:point=>{
+    if(point.y>=725&&point.x>=1065)toggleSimulation(state);
+    else chooseToolbar(state,point);
+  },
   pointer:point=>{
     pointer=point;
     if(state.grab)state.grab.pointB=point;
@@ -112,15 +116,15 @@ function draw(){
   const framing={
     cover:{x:-440,y:-330,scale:1.55},
     build:{x:-96,y:-80,scale:1.15},
-    collapse:{x:-77,y:-54,scale:1.12},
+    collapse:{x:-220,y:0,scale:1},
   }[shot];
   if(framing){
     ctx.save();
     ctx.translate(framing.x,framing.y);
     ctx.scale(framing.scale,framing.scale);
-    drawWorld(ctx,state.world,particles);
+    drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE');
     ctx.restore();
-  }else drawWorld(ctx,state.world,particles);
+  }else drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE');
   if(state.mode==='BUILD'&&state.selected!=='select'&&state.selected!=='pin'){
     const spec=CATALOG[state.selected];ctx.globalAlpha=.48;ctx.fillStyle='#78ecf3';
     if(spec.radius){ctx.beginPath();ctx.arc(pointer.x,pointer.y,spec.radius,0,Math.PI*2);ctx.fill();}
@@ -134,8 +138,8 @@ function draw(){
   window.__shotReady=true;
 }
 
-const shot=new URLSearchParams(location.search).get('shot');
 if(shot)stageShot(shot,state,particles,random);
+if(state.shotPointer)pointer=state.shotPointer;
 function frame(now){
   if(!shot){
     accumulator+=Math.min(.25,(now-last)/1000)*1000;last=now;

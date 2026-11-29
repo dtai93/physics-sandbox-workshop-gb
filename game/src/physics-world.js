@@ -8,7 +8,7 @@ export function createPhysicsWorld() {
   const groundRight = Bodies.rectangle(1060, 583, 440, 130, { isStatic: true, friction: .9, label: 'ground' });
   const farRock = Bodies.rectangle(640, 652, 1280, 220, { isStatic: true, render: { visible: false }, label: 'backstop' });
   Composite.add(engine.world, [groundLeft, groundRight, farRock]);
-  return { engine, parts: [], joints: [], impacts: [], elapsed: 0, broken: 0 };
+  return { engine, parts: [], joints: [], impacts: [], failures: [], nextJointId: 1, elapsed: 0, broken: 0 };
 }
 
 export function advanceWorld(world, slow = false) {

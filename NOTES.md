@@ -22,8 +22,16 @@ The collapse shot stages a barrel blast, expanding shockwave, falling stone towe
 Material rendering adds timber grain, darker plank ends, stone bevels, bell brass and wheel blur.
 The result shot retains the finished vehicle beneath the three-star completion card.
 
-Phase 4 refreshed and inspected all four 1280x720 captures at full and thumbnail size.
+Phase 4 refreshed and inspected all four captures at 1280x800.
 The cover and build scenes now frame their vehicle and construction more prominently.
 The collapse shockwave is centered on the tumbling cart; the bell and tower debris remain visible.
 The result overlay is brighter so the completed vehicle and canyon still read behind the score.
 All screenshots remain under 256 KiB and the packaged dossier hash matches across two runs.
+
+V2 phase 1 expands the canvas and screenshots to 1280x800 with a readable 16:10 HUD.
+The toolbar now has larger labelled parts, costs, hotkeys, and a prominent PLAY/STOP button.
+Joint anchors now account for rotated bodies, preventing false stress and immediate bridge failure.
+Crash forensics records ordered joint/material/load/time data and draws numbered markers and repair advice.
+STOP preserves weak-point rings; the stress ladder and leading-member kN plates show live loads.
+Truck Bridge adds a heavy delivery chassis on a mixed wood-and-steel truss; Water Tower Drop is selectable.
+The four refreshed JPEGs show bridge failure, an improved build, tower demolition, and a three-star result.

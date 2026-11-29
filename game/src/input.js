@@ -1,6 +1,6 @@
 export function pointerPosition(event, canvas) {
   const rect = canvas.getBoundingClientRect();
-  return { x: (event.clientX - rect.left) * 1280 / rect.width, y: (event.clientY - rect.top) * 720 / rect.height };
+  return { x: (event.clientX - rect.left) * 1280 / rect.width, y: (event.clientY - rect.top) * 800 / rect.height };
 }
 
 export function installInput(canvas, state, callbacks) {
@@ -8,7 +8,7 @@ export function installInput(canvas, state, callbacks) {
     const point = pointerPosition(event, canvas);
     callbacks.sound();
     if (state.screen !== 'game') return callbacks.screenClick(point);
-    if (point.y > 600) return callbacks.toolbar(point);
+    if (point.y > 668) return callbacks.toolbar(point);
     if (state.mode === 'SIMULATE') return callbacks.grabStart(point);
     callbacks.buildClick(point);
   });

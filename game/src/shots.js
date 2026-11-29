@@ -5,64 +5,62 @@ import { driveMotors } from './motors-and-thrusters.js';
 import { updateJointStress } from './joints.js';
 import { burst, updateParticles } from './particles.js';
 import { detonateBarrels } from './explosives.js';
+import { toggleSimulation } from './game-state.js';
 
-export function stageShot(name, state, particles, random) {
-  const world = state.world;
-  state.screen = 'game';
-  if (name === 'build') {
-    state.mode = 'BUILD';
-    const deck=[makePart(world,'plank',455,506),makePart(world,'plank',565,506),makePart(world,'plank',675,506),makePart(world,'plank',785,506)];
-    for(let i=0;i<deck.length-1;i++)connectParts(world,deck[i],deck[i+1],{x:(deck[i].position.x+deck[i+1].position.x)/2,y:506});
-    const brace=makePart(world,'girder',566,550,Math.PI/2);
-    connectParts(world,deck[1],brace,{x:566,y:513});
-    state.spent+=74;
-    state.banner='BUILD A WAY ACROSS THE RAVINE';
-  }
-  if (name === 'collapse') {
-    const bridge=[490,602,714,826].map(x=>makePart(world,'plank',x,505));
-    for(let i=0;i<bridge.length-1;i++)connectParts(world,bridge[i],bridge[i+1],{x:(bridge[i].position.x+bridge[i+1].position.x)/2,y:505});
-    const supportA=makePart(world,'plank',548,545,Math.PI/2);
-    const supportB=makePart(world,'plank',770,545,Math.PI/2);
-    connectParts(world,bridge[0],supportA,{x:548,y:505});
-    connectParts(world,bridge[2],supportB,{x:770,y:505});
-    makePart(world,'crate',630,445);
-    const tower=[makePart(world,'stone',1010,545),makePart(world,'stone',1010,493),makePart(world,'stone',1010,441)];
-    for(let i=0;i<tower.length-1;i++)connectParts(world,tower[i],tower[i+1],{x:1010,y:519-i*52});
-    const bell=makePart(world,'wheel',1010,386);
-    bell.plugin.kind='bell';
-    connectParts(world,tower[2],bell,{x:1010,y:412});
-    makePart(world,'blast',710,465);
-    state.spent+=234;
-    state.mode = 'SIMULATE';
-    detonateBarrels(world,undefined,undefined,(x,y)=>{
-      burst(particles,x,y,'#ffb34e',36,random);
-      particles.push({x,y,vx:0,vy:0,size:28,life:.8,max:.8,color:'#ffe08a',ring:true});
-    });
-  } else if (name === 'result') {
-    state.reached = true; state.mode = 'BUILD'; state.banner = 'GOAL REACHED!  •  3 STARS'; state.best = 3;
-    for(const body of world.parts)window.Matter.Body.setPosition(body,{x:body.position.x+740,y:body.position.y});
-  } else if (name === 'cover') {
-    state.mode = 'SIMULATE'; state.banner = 'AIRBORNE  •  GAP RUN'; state.bannerTime = 20;state.airtime='2.4';
-  }
-  const steps = name === 'cover' ? 55 : name === 'collapse' ? 45 : 0;
-  for(let i=0;i<steps;i++){
-    driveMotors(world);
-    advanceWorld(world);
-    updateJointStress(world,(x,y)=>{state.banner='JOINT SNAPPED!';state.bannerTime=20;burst(particles,x,y,'#ffd56d',12,random);});
+function runSteps(state,particles,random,count,slow=false,withMotors=true){
+  for(let i=0;i<count;i++){
+    if(withMotors)driveMotors(state.world);
+    advanceWorld(state.world,slow);
+    updateJointStress(state.world,(x,y)=>burst(particles,x,y,'#ffd56d',14,random));
     updateParticles(particles,1/60);
     state.world.impacts.length=0;
   }
+}
+
+function pushTruck(state){
+  const truck=state.world.parts.find(p=>p.plugin.vehicle);
+  if(truck)window.Matter.Body.setVelocity(truck,{x:2,y:0});
+}
+
+export function stageShot(name,state,particles,random){
+  state.screen='game';
   if(name==='cover'){
-    const cart=world.parts.find(part=>part.plugin.kind==='girder');
-    state.banner=cart&&cart.position.x>600?'AIRBORNE!  •  GAP RUN':'RAVINE RUN  •  SIMULATE';
+    state.mode='SIMULATE';state.slow=true;state.banner='STRUCTURE FAILING  ·  TRUCK BRIDGE';
+    pushTruck(state);runSteps(state,particles,random,30,true);
+    state.lastFailures=state.world.failures.slice();
+    state.banner=`STRUCTURE FAILING  ·  ${state.world.failures.length} SNAPS`;
+    state.bannerTime=20;state.airtime='1.8';state.best=2;
+  }else if(name==='build'){
+    state.mode='BUILD';toggleSimulation(state);pushTruck(state);
+    runSteps(state,particles,random,160,true);toggleSimulation(state);
+    state.selected='girder';state.prediction='PREDICTED: HOLDS';
+    state.shotPointer={x:690,y:470};state.angle=.72;
+    const brace=makePart(state.world,'girder',660,485,.72);
+    const deck=state.world.parts.filter(p=>p.plugin.kind==='plank'||p.plugin.kind==='girder').filter(p=>p.position.x>380&&p.position.x<900);
+    if(deck.length>3){
+      connectParts(state.world,deck[2],brace,{x:620,y:470});
+      connectParts(state.world,deck[4],brace,{x:710,y:500});
+    }
+    state.spent+=26;state.banner='BUILD IMPROVEMENT  ·  BRACE THE WEAK POINT';
+    state.bannerTime=20;
+  }else if(name==='collapse'){
+    state.mode='SIMULATE';makePart(state.world,'blast',860,470);
+    state.spent+=34;
+    detonateBarrels(state.world,undefined,undefined,(x,y)=>{
+      burst(particles,x,y,'#ffb34e',40,random);
+      particles.push({x,y,vx:0,vy:0,size:36,life:1,max:1,color:'#ffe08a',ring:true});
+    });
+    runSteps(state,particles,random,50,false,false);
+    state.banner='WATER TOWER DROP  ·  BLAST ZONE';
+    state.bannerTime=20;
+    for(const body of state.world.parts){
+      if(body.plugin.kind==='stone')window.Matter.Body.setVelocity(body,{x:4,y:5});
+    }
+    particles.push({x:860,y:470,vx:0,vy:0,size:92,life:1,max:1,color:'#ffe08a',ring:true});
+  }else if(name==='result'){
+    state.reached=true;state.mode='BUILD';state.banner='GOAL REACHED!  ·  3 STARS';state.best=3;
+    for(const body of state.world.parts)window.Matter.Body.setPosition(body,{x:body.position.x+740,y:body.position.y});
+    state.screen='result';
   }
-  if(name==='collapse'){
-    const bell=world.parts.find(part=>part.plugin.kind==='bell');
-    if(bell)window.Matter.Body.setVelocity(bell,{x:4.5,y:7});
-    particles.push({x:710,y:465,vx:0,vy:0,size:88,life:.8,max:.8,color:'#ffe08a',ring:true});
-    state.banner='BLAST WAVE!  •  BELL AIRBORNE';
-  }
-  state.bannerTime=20;
-  if (name === 'result') state.screen = 'result';
   return state;
 }
