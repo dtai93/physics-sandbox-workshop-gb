@@ -14,3 +14,10 @@ Level selection uses number keys or canvas clicks; P pauses and L opens the sele
 Build placement now checks the selected level's budget.
 Regenerated the four deterministic JPEG captures and visually checked each image.
 The result screenshot now includes the score card over the live canyon scene.
+
+Phase 3 refreshed all four deterministic judge screenshots and checked each render.
+The cover frames the live cart larger, with motion streaks, wheel blur and airtime HUD.
+The build shot now shows a connected half-bridge, grid joints and a labeled plank ghost.
+The collapse shot stages a barrel blast, expanding shockwave, falling stone tower and brass bell.
+Material rendering adds timber grain, darker plank ends, stone bevels, bell brass and wheel blur.
+The result shot retains the finished vehicle beneath the three-star completion card.

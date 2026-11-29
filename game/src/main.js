@@ -109,13 +109,21 @@ function draw(){
   ctx.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,0,0);
   drawTerrain(ctx,WIDTH,HEIGHT,state.world.elapsed);
   if(state.mode==='BUILD')drawBlueprintGrid(ctx);
-  drawWorld(ctx,state.world,particles);
+  if(shot==='cover'){
+    ctx.save();
+    ctx.translate(-280,-245);
+    ctx.scale(1.35,1.35);
+    drawWorld(ctx,state.world,particles);
+    ctx.restore();
+  }else drawWorld(ctx,state.world,particles);
   if(state.mode==='BUILD'&&state.selected!=='select'&&state.selected!=='pin'){
     const spec=CATALOG[state.selected];ctx.globalAlpha=.48;ctx.fillStyle='#78ecf3';
     if(spec.radius){ctx.beginPath();ctx.arc(pointer.x,pointer.y,spec.radius,0,Math.PI*2);ctx.fill();}
     else ctx.fillRect(pointer.x-spec.w/2,pointer.y-spec.h/2,spec.w,spec.h);
     ctx.globalAlpha=1;
-    ctx.fillStyle='#e2f8f6';ctx.font='bold 12px system-ui';ctx.fillText(`${Math.round(spec.cost)}$  •  LEN ${spec.w??spec.radius*2}px  •  ${Math.round(state.angle*57.3)}°`,pointer.x+18,pointer.y-18);
+    ctx.fillStyle='#102b39';ctx.fillRect(pointer.x+12,pointer.y-45,160,40);
+    ctx.fillStyle='#aaf4f5';ctx.font='bold 12px system-ui';ctx.fillText(spec.label,pointer.x+18,pointer.y-29);
+    ctx.fillStyle='#e2f8f6';ctx.font='bold 11px system-ui';ctx.fillText(`${Math.round(spec.cost)}$  •  LEN ${spec.w??spec.radius*2}px  •  ${Math.round(state.angle*57.3)}°`,pointer.x+18,pointer.y-12);
   }
   drawHud(ctx,state);drawToolbar(ctx,state);drawScreens(ctx,state);
   window.__shotReady=true;

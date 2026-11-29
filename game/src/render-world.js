@@ -2,6 +2,14 @@ import { drawMaterial } from './render-materials.js';
 
 export function drawWorld(ctx, world, particles) {
   for(const body of world.parts){
+    const speed=Math.hypot(body.velocity.x,body.velocity.y);
+    if(speed>3){
+      ctx.strokeStyle=`rgba(255,221,157,${Math.min(.62,speed/24)})`;
+      ctx.lineWidth=Math.min(5,1+speed/5);ctx.beginPath();
+      ctx.moveTo(body.position.x,body.position.y);
+      ctx.lineTo(body.position.x-body.velocity.x*7,body.position.y-body.velocity.y*7);
+      ctx.stroke();
+    }
     ctx.fillStyle='rgba(25,28,33,.22)';ctx.beginPath();ctx.ellipse(body.position.x+5,Math.min(582,body.position.y+body.bounds.max.y-body.position.y+8),Math.max(14,(body.bounds.max.x-body.bounds.min.x)*.42),6,0,0,Math.PI*2);ctx.fill();
     drawMaterial(ctx,body);
     if(body.plugin.kind==='crate'){
@@ -20,6 +28,14 @@ export function drawWorld(ctx, world, particles) {
     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(b.x+vb.x,b.y+vb.y);ctx.stroke();
     ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
   }
-  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();}
+  for(const p of particles){
+    ctx.globalAlpha=Math.max(0,p.life/p.max);
+    if(p.ring){
+      ctx.strokeStyle=p.color;ctx.lineWidth=7*p.life/p.max+1;ctx.beginPath();
+      ctx.arc(p.x,p.y,p.size+(1-p.life/p.max)*150,0,Math.PI*2);ctx.stroke();
+    }else{
+      ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
+    }
+  }
   ctx.globalAlpha=1;
 }

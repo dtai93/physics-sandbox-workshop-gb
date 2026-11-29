@@ -27,7 +27,7 @@ export function drawHud(ctx,state) {
   ctx.fillText(`TIME ${world.elapsed.toFixed(1)}s   BEST ${state.best}★`,1032,92);
   panel(ctx,356,116,568,32);
   ctx.fillStyle='#d5e0dc';ctx.font='bold 12px system-ui';
-  ctx.fillText(`BODIES ${world.parts.length}   JOINTS ${world.joints.length}   SNAPS ${world.broken}   MAX STRESS ${Math.round(Math.max(0,...world.joints.map(j=>j.plugin.load))*100)}%`,370,137);
+  ctx.fillText(`BODIES ${world.parts.length}   JOINTS ${world.joints.length}   SNAPS ${world.broken}   MAX STRESS ${Math.round(Math.max(0,...world.joints.map(j=>j.plugin.load))*100)}%   AIRTIME ${state.airtime||'0.0'}s`,370,137);
   if(state.bannerTime>0){panel(ctx,420,163,440,39);ctx.fillStyle='#ffe0a0';ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText(state.banner,640,189);ctx.textAlign='left';}
 }
 

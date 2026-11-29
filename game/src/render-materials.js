@@ -4,8 +4,17 @@ export function drawMaterial(ctx, body) {
   ctx.save();
   ctx.translate(body.position.x, body.position.y);
   ctx.rotate(body.angle);
-  if (kind === 'wheel' || kind === 'motor') {
+  if(kind==='bell'){
+    ctx.fillStyle='#bd762f';ctx.beginPath();ctx.moveTo(-15,-12);ctx.quadraticCurveTo(-17,5,-25,14);ctx.quadraticCurveTo(0,22,25,14);ctx.quadraticCurveTo(17,5,15,-12);ctx.closePath();ctx.fill();
+    ctx.strokeStyle='#ffe08a';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#f8c65f';ctx.fillRect(-18,-16,36,6);ctx.beginPath();ctx.arc(0,17,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle='rgba(255,244,190,.65)';ctx.fillRect(-9,-9,4,19);
+  } else if (kind === 'wheel' || kind === 'motor') {
     const r = kind === 'motor' ? 23 : 22;
+    if(Math.abs(body.angularVelocity)>.12){
+      ctx.strokeStyle='rgba(255,228,173,.48)';ctx.lineWidth=3;
+      for(let i=0;i<3;i++){ctx.beginPath();ctx.arc(0,0,r+4+i*3,-.6+i*.12,.6+i*.12);ctx.stroke();}
+    }
     ctx.fillStyle = '#171d25'; ctx.beginPath(); ctx.arc(0,0,r,0,Math.PI*2); ctx.fill();
     ctx.strokeStyle = kind === 'motor' ? '#e79d50' : '#87949a'; ctx.lineWidth = 4; ctx.stroke();
     ctx.strokeStyle = '#c9d2c8'; ctx.lineWidth = 2;
@@ -22,13 +31,18 @@ export function drawMaterial(ctx, body) {
   } else {
     ctx.beginPath(); ctx.moveTo(verts[0].x-body.position.x,verts[0].y-body.position.y);
     for(const v of verts.slice(1))ctx.lineTo(v.x-body.position.x,v.y-body.position.y);ctx.closePath();
-    ctx.fillStyle=kind==='girder'?'#557f88':kind==='crate'?'#b57b43':kind==='blast'?'#b8493d':'#a66b42';ctx.fill();
+    ctx.fillStyle=kind==='girder'?'#557f88':kind==='crate'?'#b57b43':kind==='blast'?'#b8493d':kind==='stone'?'#77756d':'#a66b42';ctx.fill();
     ctx.strokeStyle=kind==='girder'?'#b9d1c5':'#e5b46d';ctx.lineWidth=2;ctx.stroke();
     const width=kind==='crate'||kind==='blast'?36:112, height=kind==='crate'?36:kind==='blast'?44:14;
     if(kind==='plank'||kind==='girder'){
       ctx.strokeStyle=kind==='plank'?'#754934':'#34565f';ctx.lineWidth=2;
       for(let y=-height/2+4;y<height/2;y+=5){ctx.beginPath();ctx.moveTo(-width/2+5,y);ctx.lineTo(width/2-5,y+1);ctx.stroke();}
       if(kind==='girder'){ctx.fillStyle='#e2c47e';for(let x=-width/2+12;x<width/2;x+=16){ctx.beginPath();ctx.arc(x,0,2.4,0,Math.PI*2);ctx.fill();}}
+      if(kind==='plank'){
+        ctx.fillStyle='#70442f';ctx.fillRect(-width/2,-height/2,7,height);ctx.fillRect(width/2-7,-height/2,7,height);
+        ctx.strokeStyle='rgba(244,196,119,.75)';ctx.lineWidth=1;
+        for(let y=-height/2+3;y<height/2;y+=4){ctx.beginPath();ctx.moveTo(-width/2+10,y);ctx.quadraticCurveTo(0,y-2,width/2-10,y+1);ctx.stroke();}
+      }
     }else if(kind==='rope'){
       ctx.fillStyle='#705139';ctx.fillRect(-width/2,-3,width,6);
       ctx.strokeStyle='#e0bc81';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-width/2,0);ctx.quadraticCurveTo(0,13,width/2,0);ctx.stroke();
@@ -43,6 +57,8 @@ export function drawMaterial(ctx, body) {
       ctx.fillStyle='#f18a55';ctx.beginPath();ctx.moveTo(width/2+6,-7);ctx.lineTo(width/2+25,0);ctx.lineTo(width/2+6,7);ctx.fill();
       ctx.fillStyle='#fff0b0';ctx.beginPath();ctx.moveTo(width/2+7,-3);ctx.lineTo(width/2+18,0);ctx.lineTo(width/2+7,3);ctx.fill();
     }else if(kind==='stone'){
+      ctx.strokeStyle='rgba(239,225,199,.8)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-width/2+3,-height/2+3);ctx.lineTo(width/2-3,-height/2+3);ctx.stroke();
+      ctx.strokeStyle='rgba(47,48,48,.45)';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-width/2+2,height/2-2);ctx.lineTo(width/2-2,height/2-2);ctx.stroke();
       ctx.strokeStyle='#d5b59a';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(-14,-18);ctx.lineTo(-5,-5);ctx.lineTo(-10,5);ctx.moveTo(11,-12);ctx.lineTo(4,-3);ctx.lineTo(13,11);ctx.stroke();
     }else if(kind==='crate'){
       ctx.strokeStyle='#70482f';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(-15,-15);ctx.lineTo(15,15);ctx.moveTo(15,-15);ctx.lineTo(-15,15);ctx.stroke();
