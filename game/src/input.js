@@ -26,6 +26,8 @@ export function installInput(canvas, state, callbacks) {
     if (event.code === 'Space') { event.preventDefault(); callbacks.toggle(); }
     else if (key === 'r') callbacks.reset();
     else if (key === 't') state.slow = !state.slow;
+    else if (key === 'o') state.strobeVisible = !state.strobeVisible;
+    else if (key === 'p') state.blueprintVisible = state.blueprintVisible === false;
     else if (key === 'f') state.reverse = !state.reverse;
     else if (key === 'm') state.muted = callbacks.mute();
     else if (key === 'c') callbacks.clear();

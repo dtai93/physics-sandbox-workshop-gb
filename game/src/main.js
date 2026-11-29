@@ -16,11 +16,14 @@ import { stageShot } from './shots.js';
 import { updateGapGoal } from './goals.js';
 import { createAudio } from './audio.js';
 import { drawScreens, handleScreenClick, handleScreenKey } from './screens.js';
+import { createStrobeCam, recordStrobe, drawStrobe } from './strobe-cam.js';
+import { drawBlueprintGhost } from './blueprint-ghost.js';
 
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
 const seed=Number(new URLSearchParams(location.search).get('seed')||1)>>>0;
 const shot=new URLSearchParams(location.search).get('shot');
 const random=seededRandom(seed),particles=[];
+const strobe=createStrobeCam();
 const audio=createAudio();
 let state=createGameState(shot==='cover'||shot==='build'?4:shot==='collapse'?5:0),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
 
@@ -96,6 +99,7 @@ function update(){
   if(state.mode==='SIMULATE'&&state.screen!=='pause'){
     driveMotors(state.world,state.reverse?-1:1);
     advanceWorld(state.world,state.slow);
+    recordStrobe(strobe,state.world);
     if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
     updateJointStress(state.world,(x,y)=>{
       burst(particles,x,y,'#ffcf61',12,random);audio.play('snap');state.banner='JOINT SNAPPED!';state.bannerTime=1.8;
@@ -122,9 +126,15 @@ function draw(){
     ctx.save();
     ctx.translate(framing.x,framing.y);
     ctx.scale(framing.scale,framing.scale);
+    if(state.mode==='SIMULATE')drawBlueprintGhost(ctx,{...(state.savedBuild||{}),world:state.world},state.blueprintVisible!==false);
+    drawStrobe(ctx,strobe,state.strobeVisible||state.slow||shot==='cover');
     drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE');
     ctx.restore();
-  }else drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE');
+  }else{
+    if(state.mode==='SIMULATE')drawBlueprintGhost(ctx,{...(state.savedBuild||{}),world:state.world},state.blueprintVisible!==false);
+    drawStrobe(ctx,strobe,state.strobeVisible||state.slow||shot==='cover');
+    drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE');
+  }
   if(state.mode==='BUILD'&&state.selected!=='select'&&state.selected!=='pin'){
     const spec=CATALOG[state.selected];ctx.globalAlpha=.48;ctx.fillStyle='#78ecf3';
     if(spec.radius){ctx.beginPath();ctx.arc(pointer.x,pointer.y,spec.radius,0,Math.PI*2);ctx.fill();}
