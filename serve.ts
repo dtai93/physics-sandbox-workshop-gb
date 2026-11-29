@@ -5,19 +5,35 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
 const port = Number(process.argv[2]) || 8080;
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.json': 'application/json' };
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.json': 'application/json',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+};
 
 createServer((request, response) => {
-  const path = resolve(join(root, decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname)));
+  let pathname;
+  try {
+    pathname = decodeURIComponent(new URL(request.url ?? '/', 'http://localhost').pathname);
+  } catch {
+    response.writeHead(400).end('bad request');
+    return;
+  }
+  if (pathname.endsWith('/')) pathname += 'index.html';
+  const path = resolve(join(root, `.${pathname}`));
   if (path !== root && !path.startsWith(root + sep)) {
     response.writeHead(403).end();
     return;
   }
   try {
-    const size = statSync(path).size;
+    const stats = statSync(path);
+    if (!stats.isFile()) throw new Error('not a file');
     response.writeHead(200, {
       'content-type': types[extname(path) as keyof typeof types] ?? 'application/octet-stream',
-      'content-length': size,
+      'content-length': stats.size,
+      'cache-control': 'no-store',
     });
     createReadStream(path).pipe(response);
   } catch {

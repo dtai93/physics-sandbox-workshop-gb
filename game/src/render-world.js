@@ -1,0 +1,25 @@
+import { drawMaterial } from './render-materials.js';
+
+export function drawWorld(ctx, world, particles) {
+  for(const body of world.parts){
+    ctx.fillStyle='rgba(25,28,33,.22)';ctx.beginPath();ctx.ellipse(body.position.x+5,Math.min(582,body.position.y+body.bounds.max.y-body.position.y+8),Math.max(14,(body.bounds.max.x-body.bounds.min.x)*.42),6,0,0,Math.PI*2);ctx.fill();
+    drawMaterial(ctx,body);
+    if(body.plugin.kind==='crate'){
+      const x=body.position.x,y=body.position.y-body.bounds.max.y+body.position.y-14;
+      ctx.fillStyle='#f0bd83';ctx.beginPath();ctx.arc(x,y,11,0,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#e3c66e';ctx.beginPath();ctx.arc(x,y-3,12,Math.PI,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#2d3439';ctx.fillRect(x-4,y-1,2,2);ctx.fillRect(x+3,y-1,2,2);
+      ctx.strokeStyle='#8c5549';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y+3,4,.2,Math.PI-.2);ctx.stroke();
+    }
+  }
+  for(const joint of world.joints){
+    const a=joint.bodyA.position,b=joint.bodyB.position;
+    const va=window.Matter.Vector.rotate(joint.pointA,joint.bodyA.angle),vb=window.Matter.Vector.rotate(joint.pointB,joint.bodyB.angle);
+    const p={x:a.x+va.x,y:a.y+va.y};
+    ctx.strokeStyle=joint.plugin.load>.68?'#f05549':joint.plugin.load>.35?'#f1bd52':'#9ed0a0';ctx.lineWidth=joint.plugin.load>.68?4:3;
+    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(b.x+vb.x,b.y+vb.y);ctx.stroke();
+    ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+  }
+  for(const p of particles){ctx.globalAlpha=Math.max(0,p.life/p.max);ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();}
+  ctx.globalAlpha=1;
+}

@@ -1,39 +1,123 @@
-const canvas = document.querySelector('#game');
-const ctx = canvas.getContext('2d');
-const seed = Number(new URLSearchParams(location.search).get('seed') || 1) >>> 0;
-const { Engine } = window.Matter;
-const engine = Engine.create();
-engine.gravity.y = 1.1;
+import { WIDTH, HEIGHT, STEP_MS } from './config.js';
+import { CATALOG } from './parts-catalog.js';
+import { seededRandom } from './random.js';
+import { createGameState, toggleSimulation } from './game-state.js';
+import { advanceWorld, installCollisions } from './physics-world.js';
+import { placePart, pickPart, eraseAt, undoPart, clearBuild } from './build-tools.js';
+import { connectParts, updateJointStress } from './joints.js';
+import { driveMotors } from './motors-and-thrusters.js';
+import { detonateBarrels } from './explosives.js';
+import { burst, updateParticles } from './particles.js';
+import { drawTerrain } from './terrain.js';
+import { drawWorld } from './render-world.js';
+import { drawHud, drawToolbar, drawBlueprintGrid, chooseToolbar } from './hud.js';
+import { installInput } from './input.js';
+import { stageShot } from './shots.js';
+import { updateGapGoal } from './goals.js';
+import { createAudio } from './audio.js';
 
-function paint() {
-  canvas.width = innerWidth * devicePixelRatio;
-  canvas.height = innerHeight * devicePixelRatio;
-  ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  const width = innerWidth, height = innerHeight;
-  const sky = ctx.createLinearGradient(0, 0, 0, height);
-  sky.addColorStop(0, '#f18b64'); sky.addColorStop(.55, '#f8c779'); sky.addColorStop(1, '#573d4c');
-  ctx.fillStyle = sky; ctx.fillRect(0, 0, width, height);
-  ctx.fillStyle = '#e6b56c'; ctx.beginPath(); ctx.arc(width * .78, height * .21, 54, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#a75d55'; ctx.beginPath(); ctx.moveTo(0,height*.60); ctx.lineTo(width*.16,height*.36); ctx.lineTo(width*.31,height*.57); ctx.lineTo(width*.49,height*.31); ctx.lineTo(width*.7,height*.59); ctx.lineTo(width*.87,height*.4); ctx.lineTo(width,height*.57); ctx.lineTo(width,height); ctx.lineTo(0,height); ctx.fill();
-  const ground = height * .78;
-  ctx.fillStyle = '#292a35'; ctx.beginPath(); ctx.moveTo(0,ground); ctx.lineTo(width*.34,ground); ctx.lineTo(width*.42,height); ctx.lineTo(0,height); ctx.moveTo(width*.65,height); ctx.lineTo(width*.73,ground); ctx.lineTo(width,ground); ctx.lineTo(width,height); ctx.fill();
-  ctx.fillStyle = '#d7a45c'; ctx.fillRect(0,ground,width*.34,7); ctx.fillRect(width*.73,ground,width*.27,7);
-  ctx.strokeStyle = '#92704d'; ctx.lineWidth = 17; ctx.beginPath(); ctx.moveTo(width*.13,ground-35); ctx.lineTo(width*.34,ground-35); ctx.stroke();
-  ctx.strokeStyle = '#d99c57'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(width*.13,ground-43); ctx.lineTo(width*.34,ground-43); ctx.stroke();
-  ctx.fillStyle='#284953'; ctx.fillRect(width*.18,ground-103,130,20); ctx.fillStyle='#d5a35b'; ctx.fillRect(width*.18,ground-107,130,6);
-  for(let i=0;i<2;i++){ctx.beginPath();ctx.fillStyle='#20242e';ctx.arc(width*(.2+i*.085),ground-70,16,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#e7b66b';ctx.lineWidth=4;ctx.stroke();}
-  ctx.fillStyle='#f6d893'; ctx.font='bold 30px system-ui'; ctx.fillText('RIVET RAVINE',28,44);
-  ctx.font='bold 17px system-ui'; ctx.fillText('THE GRAVITY WORKSHOP  •  GAP RUN',30,72);
-  ctx.fillStyle='#15394b'; ctx.fillRect(26,96,164,37); ctx.fillStyle='#a9eaff'; ctx.fillText('BUILD  |  LEVEL 01',38,121);
-  ctx.fillStyle='#13222d'; ctx.fillRect(width*.35,18,width*.30,91);
-  ctx.fillStyle='#ffd576'; ctx.font='bold 15px system-ui'; ctx.fillText('GOAL  •  GAP RUN',width*.37,43);
-  ctx.fillStyle='#fff4dc'; ctx.fillText('□ Cart reaches the flag',width*.37,68); ctx.fillText('☆ ☆ ☆',width*.37,92);
-  ctx.fillStyle='#12232d'; ctx.fillRect(width-195,18,176,77); ctx.fillStyle='#ffe1a1'; ctx.font='bold 14px system-ui'; ctx.fillText('BUDGET  $120 / 420',width-182,44); ctx.fillText('PARTS  04     TIME  00:00',width-182,70);
-  ctx.fillStyle='#101a25';ctx.fillRect(0,height-88,width,88);ctx.fillStyle='#efc77e';ctx.font='bold 13px system-ui';
-  ctx.fillText('1 WOOD $12    2 STEEL $24    3 ROPE $8    4 WHEEL $18    5 MOTOR $36    6 CRATE $15    0 BLAST $30      SPACE PLAY',22,height-52);
-  ctx.fillStyle='#b9d1df';ctx.fillText('SNAP GRID  •  CLICK TO PLACE  •  V SELECT  •  J PIN  •  X DELETE',22,height-25);
-  requestAnimationFrame(paint);
+const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
+const seed=Number(new URLSearchParams(location.search).get('seed')||1)>>>0;
+const random=seededRandom(seed),particles=[];
+const audio=createAudio();
+let state=createGameState(),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
+
+function bindCollisions(){
+  installCollisions(state.world,(x,y)=>burst(particles,x,y,'#d9b178',7,random));
 }
-Engine.update(engine, 1000 / 60);
-window.__shotReady = true;
-requestAnimationFrame(paint);
+bindCollisions();
+
+function reset(){
+  Object.assign(state,createGameState());particles.length=0;pinStart=null;accumulator=0;bindCollisions();
+}
+
+function blast(){
+  detonateBarrels(state.world,undefined,undefined,(x,y)=>{
+    burst(particles,x,y,'#ffb34e',36,random);
+    audio.play('blast');
+    state.banner='BLAST WAVE!';state.bannerTime=1.6;
+  });
+}
+
+installInput(canvas,state,{
+  toggle:()=>{toggleSimulation(state);accumulator=0;},
+  reset,
+  selectKey:key=>{const match=Object.entries(CATALOG).find(([,part])=>part.key===key);if(match)state.selected=match[0];},
+  toolbar:point=>chooseToolbar(state,point),
+  pointer:point=>{
+    pointer=point;
+    if(state.grab)state.grab.pointB=point;
+    if(state.drag){window.Matter.Body.setPosition(state.drag,point);}
+  },
+  buildClick:point=>{
+    if(state.selected==='select'){state.drag=pickPart(state,point);return;}
+    if(state.selected==='pin'){
+      const body=pickPart(state,point);
+      if(body&&pinStart&&body!==pinStart){connectParts(state.world,pinStart,body,point);pinStart=null;state.banner='PIN JOINT ADDED';}
+      else if(body)pinStart=body;
+      return;
+    }
+    placePart(state,point);
+  },
+  grabStart:point=>{
+    const body=pickPart(state,point);if(!body)return;
+    const {Constraint,Composite,Vector}=window.Matter;
+    state.grab=Constraint.create({bodyA:body,pointA:Vector.sub(point,body.position),pointB:point,stiffness:.16,damping:.22,length:0});
+    Composite.add(state.world.engine.world,state.grab);
+  },
+  grabMove:point=>{if(state.grab)state.grab.pointB=point;},
+  grabEnd:()=>{
+    if(state.grab){window.Matter.Composite.remove(state.world.engine.world,state.grab);state.grab=null;}
+    state.drag=null;
+  },
+  erase:()=>eraseAt(state,pointer),
+  undo:()=>undoPart(state),
+  clear:()=>{if(state.mode==='BUILD')clearBuild(state);},
+  blast,
+  sound:()=>audio.play('ui'),
+  mute:()=>{state.muted=audio.toggle();return state.muted;},
+});
+
+function update(){
+  if(state.mode==='SIMULATE'){
+    driveMotors(state.world,state.reverse?-1:1);
+    advanceWorld(state.world,state.slow);
+    if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
+    updateJointStress(state.world,(x,y)=>{
+      burst(particles,x,y,'#ffcf61',12,random);audio.play('snap');state.banner='JOINT SNAPPED!';state.bannerTime=1.8;
+    });
+    if(updateGapGoal(state))audio.play('goal');
+  }else if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
+  updateParticles(particles,STEP_MS/1000);
+}
+
+function draw(){
+  const dpr=window.devicePixelRatio||1;
+  if(canvas.width!==Math.round(innerWidth*dpr)||canvas.height!==Math.round(innerHeight*dpr)){
+    canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
+  }
+  ctx.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,0,0);
+  drawTerrain(ctx,WIDTH,HEIGHT,state.world.elapsed);
+  if(state.mode==='BUILD')drawBlueprintGrid(ctx);
+  drawWorld(ctx,state.world,particles);
+  if(state.mode==='BUILD'&&state.selected!=='select'&&state.selected!=='pin'){
+    const spec=CATALOG[state.selected];ctx.globalAlpha=.48;ctx.fillStyle='#78ecf3';
+    if(spec.radius){ctx.beginPath();ctx.arc(pointer.x,pointer.y,spec.radius,0,Math.PI*2);ctx.fill();}
+    else ctx.fillRect(pointer.x-spec.w/2,pointer.y-spec.h/2,spec.w,spec.h);
+    ctx.globalAlpha=1;
+    ctx.fillStyle='#e2f8f6';ctx.font='bold 12px system-ui';ctx.fillText(`${Math.round(spec.cost)}$  •  LEN ${spec.w??spec.radius*2}px  •  ${Math.round(state.angle*57.3)}°`,pointer.x+18,pointer.y-18);
+  }
+  drawHud(ctx,state);drawToolbar(ctx,state);
+  window.__shotReady=true;
+}
+
+const shot=new URLSearchParams(location.search).get('shot');
+if(shot)stageShot(shot,state,particles,random);
+function frame(now){
+  if(!shot){
+    accumulator+=Math.min(.25,(now-last)/1000)*1000;last=now;
+    let count=0;while(accumulator>=STEP_MS&&count<10){if(state.mode==='SIMULATE')update();accumulator-=STEP_MS;count++;}
+  }
+  draw();requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
