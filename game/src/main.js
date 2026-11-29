@@ -26,7 +26,7 @@ const shot=new URLSearchParams(location.search).get('shot');
 const random=seededRandom(seed),particles=[];
 const strobe=createStrobeCam();
 const audio=createAudio();
-let state=createGameState(shot==='cover'||shot==='build'?4:shot==='collapse'?5:0),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
+let state=createGameState(shot==='cover'||shot==='build'?4:shot==='collapse'?6:0),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
 
 function bindCollisions(){
   installCollisions(state.world,(x,y)=>burst(particles,x,y,'#d9b178',7,random));

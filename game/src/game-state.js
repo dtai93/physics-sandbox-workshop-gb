@@ -40,7 +40,7 @@ export function createGameState(levelIndex = 0) {
     const cargo=makePart(world,'crate',550,438);
     connectParts(world,truck,wheelA,wheelA.position);connectParts(world,truck,wheelB,wheelB.position);
     connectParts(world,truck,cargo,cargo.position);
-  } else if (levelIndex === 5) {
+  } else if (levelIndex === 6) {
     const tower=[makePart(world,'stone',940,548),makePart(world,'stone',940,495),makePart(world,'stone',940,442)];
     for(let i=0;i<tower.length-1;i++)connectParts(world,tower[i],tower[i+1],{x:940,y:521-i*53});
     const tank=makePart(world,'crate',940,385);

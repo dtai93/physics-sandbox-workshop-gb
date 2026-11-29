@@ -4,6 +4,7 @@ export const LEVELS = [
   { name: 'CARGO LIFT', goal: 'Lift cargo above the ledge', budget: 440, target: 450, parts: 14 },
   { name: 'LONG JUMP', goal: 'Launch the cart beyond the marker', budget: 480, target: 1040, parts: 16 },
   { name: 'TRUCK BRIDGE', goal: 'Carry the 3.5 t truck across the ravine', budget: 620, target: 1145, parts: 24 },
+  { name: 'RAVINE SPRINT', goal: 'Reach the far marker with your cart', budget: 460, target: 1145, parts: 14 },
   { name: 'WATER TOWER DROP', goal: 'Demolish the tower inside the marked zone', budget: 420, target: 970, parts: 18 },
   { name: 'FREE PLAY', goal: 'Build anything. Break everything.', budget: 9999, target: Infinity, parts: 99 },
 ];

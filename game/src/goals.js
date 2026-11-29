@@ -1,7 +1,8 @@
 import { LEVELS, saveStars } from './levels.js';
+import { saveRun } from './save.js';
 
 export function updateGapGoal(state) {
-  if (state.reached || state.levelIndex === 6) return false;
+  if (state.reached || state.levelIndex === 7) return false;
   const cart = state.world.parts.find(part => state.levelIndex === 4
     ? part.plugin.vehicle
     : part.plugin.kind === 'girder');
@@ -14,7 +15,7 @@ export function updateGapGoal(state) {
   } else if (state.levelIndex === 1) {
     const bell = state.world.parts.find(part => part.plugin.kind === 'wheel' && part.position.x > 900);
     complete = Boolean(bell && bell.position.y > 500);
-  } else if (state.levelIndex === 5) {
+  } else if (state.levelIndex === 6) {
     const tower = state.world.parts.filter(part => part.plugin.kind === 'stone' && part.position.x > 900);
     complete = tower.length > 0 && tower.some(part => part.position.y > 580 || Math.abs(part.angle) > .55);
   }
@@ -22,6 +23,10 @@ export function updateGapGoal(state) {
   state.reached = true;
   state.best = state.world.broken === 0 && state.spent <= level.budget ? 3 : state.spent <= level.budget ? 2 : 1;
   state.bestStars = saveStars(state.levelIndex, state.best);
+  const peak = Math.round(Math.max(0, ...state.world.joints.map(joint => joint.plugin.load)) * 100);
+  state.runCompare = { previous: saveRun(state.levelIndex, {
+    peak, snaps: state.world.broken, budget: state.spent, time: state.world.elapsed, stars: state.best,
+  }), current: { peak, snaps: state.world.broken, budget: state.spent, time: state.world.elapsed, stars: state.best } };
   state.banner = `GOAL REACHED!  ${'★'.repeat(state.best)}`;
   state.bannerTime = 4;
   return true;

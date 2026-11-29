@@ -1,7 +1,7 @@
 import { LEVELS, readStars } from './levels.js';
 
 export function handleScreenKey(state, key) {
-  if (state.screen === 'levels' && /^[1-7]$/.test(key)) {
+  if (state.screen === 'levels' && /^[1-8]$/.test(key)) {
     state.levelIndex = Number(key) - 1;
     return true;
   }
@@ -12,7 +12,7 @@ export function handleScreenKey(state, key) {
   else if (key === 'l' && state.screen === 'game') state.screen = 'levels';
   else if (key === 'enter' && (state.screen === 'result' || state.screen === 'failed')) state.screen = 'game';
   else if (key === 'n' && state.screen === 'result') {
-    state.levelIndex = Math.min(6, state.levelIndex + 1);
+    state.levelIndex = Math.min(7, state.levelIndex + 1);
     state.screen = 'game';
     state.reached = false;
   }
@@ -22,7 +22,7 @@ export function handleScreenKey(state, key) {
 export function handleScreenClick(state, point) {
   if (state.screen === 'title') state.screen = 'levels';
   else if (state.screen === 'levels') {
-    if (point.y >= 210 && point.y < 660) state.levelIndex = Math.max(0, Math.min(6, Math.floor((point.y - 210) / 64)));
+    if (point.y >= 190 && point.y < 640) state.levelIndex = Math.max(0, Math.min(7, Math.floor((point.y - 190) / 56)));
     state.screen = 'game';
   } else if (state.screen === 'pause') state.screen = 'game';
   else if (state.screen === 'result' || state.screen === 'failed') state.screen = 'game';
@@ -45,23 +45,42 @@ export function drawScreens(ctx, state) {
     ctx.fillStyle = '#f2bd66'; ctx.font = '900 38px system-ui'; ctx.fillText('CHOOSE YOUR CHALLENGE', 640, 185);
     const stars = readStars();
     LEVELS.forEach((level, index) => {
-      const y = 210 + index * 64;
+      const y = 190 + index * 56;
       ctx.fillStyle = index === state.levelIndex ? '#246071' : 'rgba(34,52,63,.95)';
-      ctx.fillRect(326, y, 628, 52);
+      ctx.fillRect(326, y, 628, 48);
       ctx.fillStyle = '#fff0d0'; ctx.font = 'bold 18px system-ui';
-      ctx.fillText(`${index + 1}  ${level.name}     ${'★'.repeat(stars[index])}${'☆'.repeat(3 - stars[index])}`, 640, y + 23);
-      ctx.fillStyle = '#a9c7cd'; ctx.font = '13px system-ui'; ctx.fillText(level.goal, 640, y + 42);
+      ctx.fillText(`${index + 1}  ${level.name}     ${'★'.repeat(stars[index])}${'☆'.repeat(3 - stars[index])}`, 640, y + 21);
+      ctx.fillStyle = '#a9c7cd'; ctx.font = '13px system-ui'; ctx.fillText(level.goal, 640, y + 39);
     });
-    ctx.fillStyle = '#8fe8ef'; ctx.font = 'bold 15px system-ui'; ctx.fillText('1–7 SELECT   ENTER PLAY   L BACK', 640, 680);
+    ctx.fillStyle = '#8fe8ef'; ctx.font = 'bold 15px system-ui'; ctx.fillText('1–8 SELECT   ENTER PLAY   L BACK', 640, 658);
   } else {
-    ctx.fillStyle = '#192c39'; ctx.fillRect(360, 220, 560, 280);
-    ctx.strokeStyle = '#f2bd66'; ctx.lineWidth = 3; ctx.strokeRect(361, 221, 558, 278);
+    const result = screen === 'result';
+    const box = result ? { x: 250, y: 170, w: 780, h: 470 } : { x: 360, y: 220, w: 560, h: 280 };
+    ctx.fillStyle = '#192c39'; ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.strokeStyle = '#f2bd66'; ctx.lineWidth = 3; ctx.strokeRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
     ctx.fillStyle = '#f2bd66'; ctx.font = '900 39px system-ui';
-    ctx.fillText(screen === 'pause' ? 'PAUSED' : screen === 'failed' ? 'TRY AGAIN' : 'GOAL REACHED!', 640, 288);
+    ctx.fillText(screen === 'pause' ? 'PAUSED' : screen === 'failed' ? 'TRY AGAIN' : 'GOAL REACHED!', 640, result ? 222 : 288);
     ctx.fillStyle = '#fff0d0'; ctx.font = 'bold 24px system-ui';
-    ctx.fillText(`${'★'.repeat(state.best || 0)}${'☆'.repeat(3 - (state.best || 0))}`, 640, 344);
-    ctx.font = 'bold 15px system-ui'; ctx.fillText(`BUDGET $${state.spent}   PARTS ${state.world.parts.length}   SNAPS ${state.world.broken}`, 640, 390);
-    ctx.fillStyle = '#8fe8ef'; ctx.fillText('ENTER IMPROVE / RETRY     N NEXT LEVEL     P RESUME', 640, 455);
+    ctx.fillText(`${'★'.repeat(state.best || 0)}${'☆'.repeat(3 - (state.best || 0))}`, 640, result ? 266 : 344);
+    ctx.font = 'bold 15px system-ui'; ctx.fillText(`BUDGET $${state.spent}   PARTS ${state.world.parts.length}   SNAPS ${state.world.broken}`, 640, result ? 296 : 390);
+    if (result && state.runCompare) {
+      const { previous, current } = state.runCompare;
+      ctx.textAlign = 'left'; ctx.fillStyle = '#a9eef0'; ctx.font = 'bold 19px system-ui';
+      ctx.fillText('RUN 1', 372, 340); ctx.fillText('RUN 2', 744, 340);
+      const rows = [['PEAK STRESS', 'peak', '%'], ['SNAPS', 'snaps', ''], ['BUDGET', 'budget', '$'], ['TIME', 'time', 's'], ['STARS', 'stars', '★']];
+      rows.forEach(([label, key, unit], i) => {
+        const y = 375 + i * 36, oldValue = previous ? previous[key] : '—', newValue = current[key];
+        ctx.fillStyle = '#fff0d0'; ctx.font = 'bold 16px system-ui'; ctx.fillText(label, 520, y);
+        ctx.fillStyle = '#d1dfd9'; ctx.textAlign = 'center';
+        ctx.fillText(`${oldValue}${unit}`, 420, y); ctx.fillText(`${newValue}${unit}`, 860, y);
+        const improved = previous && (key === 'stars' ? newValue > oldValue : key === 'snaps' || key === 'peak' ? newValue < oldValue : false);
+        ctx.fillStyle = improved ? '#75e29a' : '#f4c450';
+        ctx.fillText(previous ? (improved ? '▲ IMPROVED' : '▼') : 'FIRST RUN', 640, y);
+        ctx.textAlign = 'left';
+      });
+    }
+    ctx.fillStyle = '#8fe8ef'; ctx.font = 'bold 15px system-ui';
+    ctx.fillText('ENTER IMPROVE / RETRY     N NEXT LEVEL     P RESUME', 640, result ? 612 : 455);
   }
   ctx.textAlign = 'left';
 }
