@@ -31,16 +31,14 @@ export function drawHud(ctx,state){
   ctx.fillStyle='#d7e4dc';ctx.font='bold 16px system-ui';
   ctx.fillText(`PARTS ${world.parts.length}  JOINTS ${world.joints.length}`,992,83);
   ctx.fillText(`TIME ${world.elapsed.toFixed(1)}s  BEST ${state.best||0}★`,992,105);
-  ctx.fillStyle='#b9d8d6';ctx.font='bold 13px system-ui';ctx.textAlign='center';
-  ctx.fillText(`SIM 60 Hz  ·  ${world.parts.length} BODIES`,640,132);ctx.textAlign='left';
-  if(state.slow&&state.mode==='SIMULATE'){
-    panel(ctx,1020,127,244,38,'rgba(125,43,35,.97)');
-    ctx.fillStyle='#fff0d0';ctx.font='bold 19px system-ui';ctx.textAlign='center';
-    ctx.fillText('SLOW-MO  0.25×',1142,153);ctx.textAlign='left';
-  }
   panel(ctx,16,137,284,190);
   ctx.fillStyle='#f4d184';ctx.font='bold 19px system-ui';
   ctx.fillText(state.mode==='SIMULATE'?'STRESS LADDER':'STRESS CHECK',31,164);
+  if(state.slow&&state.mode==='SIMULATE'){
+    panel(ctx,190,143,98,25,'rgba(125,43,35,.97)');
+    ctx.fillStyle='#fff0d0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
+    ctx.fillText('0.25× SLOW',239,161);ctx.textAlign='left';
+  }
   if(state.mode==='SIMULATE'){
     loadedScratch.length=0;
     for(const joint of world.joints)loadedScratch.push(joint);
@@ -51,6 +49,8 @@ export function drawHud(ctx,state){
       ctx.fillStyle='#fff1d2';ctx.font='bold 14px system-ui';ctx.fillText(`${joint.plugin.id}  ${pct}%`,31,y);
       ctx.fillStyle='#344951';ctx.fillRect(127,y-12,150,9);ctx.fillStyle=color;ctx.fillRect(127,y-12,150*Math.min(1,pct/130),9);
     });
+    ctx.fillStyle='#b9d8d6';ctx.font='bold 14px system-ui';
+    ctx.fillText(`SIM 60 Hz  ·  ${world.parts.length} BODIES`,31,316);
   }else{
     ctx.fillStyle=state.prediction?'#89e0a1':'#d7e4dc';ctx.font='bold 17px system-ui';
     ctx.fillText(state.prediction||'SPACE TO TEST LOAD',31,204);

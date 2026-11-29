@@ -44,3 +44,12 @@ Added Ravine Sprint so Water Tower Drop is challenge seven, plus a two-barrel ta
 Level-one coaching, the ? reopen shortcut, and hover tooltips explain placement and part capabilities.
 The four 1280x800 JPEGs were regenerated from deterministic staged scenes and visually inspected.
 `main.ts` packaging was run twice; both dossier outputs had the same SHA-256 hash.
+
+V2 phase 3 adds pooled, capped impact particles, material-colored debris, dust landings, and scaled blast/snap rings.
+Large joint breaks briefly hit-stop and shake the view; creak, wood, steel, snap, and blast sounds follow real events.
+Slow simulation has a dedicated 0.25x chip and cached vignette; the HUD reports SIM 60 Hz and live body count.
+Truck Bridge and Water Tower Drop now use layered mill-dusk and industrial-yard palettes with local props.
+Cached wood-grain and steel-scale canvases enrich members; the delivery truck carries the original Ravine Works mark.
+Matter sleeping is enabled, and render stress lists and polygon loops reuse storage instead of allocating slices.
+Pip reacts to live failure and goal state; deterministic shots now stage a three-break cover and cleaner repair view.
+All four 1280x800 captures were regenerated or checked and visually reviewed at full size.

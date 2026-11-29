@@ -30,13 +30,14 @@ export function stageShot(name,state,particles,random,strobe){
   if(name==='cover'){
     state.savedBuild={parts:state.world.parts.map(part=>({kind:part.plugin.kind,x:part.position.x,y:part.position.y,angle:part.angle})),joints:[]};
     state.mode='SIMULATE';state.slow=true;state.banner='STRUCTURE FAILING  ·  TRUCK BRIDGE';
-    pushTruck(state);runSteps(state,particles,random,72,true,true,strobe);
+    pushTruck(state);runSteps(state,particles,random,39,true,true,strobe);
     state.lastFailures=state.world.failures.slice();
     state.banner=`STRUCTURE FAILING  ·  ${state.world.failures.length} SNAPS`;
     state.bannerTime=20;state.airtime='1.8';state.best=2;
   }else if(name==='build'){
     state.mode='BUILD';toggleSimulation(state);pushTruck(state);
-    runSteps(state,particles,random,160,true,true,strobe);toggleSimulation(state);
+    runSteps(state,particles,random,39,true,true,strobe);toggleSimulation(state);
+    particles.length=0;
     state.selected='girder';state.prediction='PREDICTED: HOLDS';
     state.shotPointer={x:690,y:470};state.angle=.72;
     const brace=makePart(state.world,'girder',660,485,.72);

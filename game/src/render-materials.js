@@ -1,3 +1,27 @@
+const patternCache = new WeakMap();
+
+function materialPatterns(ctx) {
+  let patterns = patternCache.get(ctx);
+  if (patterns) return patterns;
+  const wood = document.createElement('canvas');
+  wood.width = 64; wood.height = 16;
+  const woodCtx = wood.getContext('2d');
+  woodCtx.fillStyle = '#a66b42'; woodCtx.fillRect(0, 0, 64, 16);
+  woodCtx.strokeStyle = 'rgba(255,209,139,.55)'; woodCtx.lineWidth = 1;
+  for (let y = 3; y < 16; y += 5) {
+    woodCtx.beginPath(); woodCtx.moveTo(0, y); woodCtx.bezierCurveTo(18, y - 3, 43, y + 3, 64, y - 1); woodCtx.stroke();
+  }
+  const steel = document.createElement('canvas');
+  steel.width = 40; steel.height = 16;
+  const steelCtx = steel.getContext('2d');
+  steelCtx.fillStyle = '#557f88'; steelCtx.fillRect(0, 0, 40, 16);
+  steelCtx.fillStyle = 'rgba(226,241,222,.2)';
+  for (let x = 4; x < 40; x += 12) steelCtx.fillRect(x, 2, 2, 12);
+  patterns = { plank: ctx.createPattern(wood, 'repeat'), girder: ctx.createPattern(steel, 'repeat') };
+  patternCache.set(ctx, patterns);
+  return patterns;
+}
+
 export function drawMaterial(ctx, body) {
   const kind = body.plugin.kind;
   const verts = body.vertices;
@@ -38,7 +62,8 @@ export function drawMaterial(ctx, body) {
   } else {
     ctx.beginPath(); ctx.moveTo(verts[0].x-body.position.x,verts[0].y-body.position.y);
     for(let i=1;i<verts.length;i++){const v=verts[i];ctx.lineTo(v.x-body.position.x,v.y-body.position.y);}ctx.closePath();
-    ctx.fillStyle=kind==='girder'?'#557f88':kind==='crate'?'#b57b43':kind==='blast'?'#b8493d':kind==='stone'?'#77756d':'#a66b42';ctx.fill();
+    const patterns=materialPatterns(ctx);
+    ctx.fillStyle=kind==='girder'?patterns.girder:kind==='plank'?patterns.plank:kind==='crate'?'#b57b43':kind==='blast'?'#b8493d':kind==='stone'?'#77756d':'#a66b42';ctx.fill();
     ctx.strokeStyle=kind==='girder'?'#b9d1c5':'#e5b46d';ctx.lineWidth=2;ctx.stroke();
     const width=kind==='crate'||kind==='blast'?36:112, height=kind==='crate'?36:kind==='blast'?44:14;
     if(kind==='plank'||kind==='girder'){

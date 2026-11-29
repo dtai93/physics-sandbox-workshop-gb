@@ -35,7 +35,6 @@ function bindCollisions(){
     const color=body.plugin?.kind==='girder'?'#9bd2d0':body.plugin?.kind==='stone'?'#d8c6a5':'#e0ad68';
     if(pair.bodyA.label==='ground'||pair.bodyB.label==='ground')dustCloud(particles,x,y,random);
     else burst(particles,x,y,color,Math.min(18,Math.round(speed*1.2)),random);
-    if(speed>8)shockwave(particles,x,y,'#fff0c1');
     if(speed>7)audio.play(body.plugin?.kind==='girder'?'clang':'wood');
   });
 }
@@ -139,7 +138,7 @@ function update(){
     if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
     if(state.hitStop<=0)updateJointStress(state.world,(x,y,failure)=>{
       const color=failure.a==='girder'||failure.b==='girder'?'#9bd2d0':'#e0ad68';
-      burst(particles,x,y,color,22,random);shockwave(particles,x,y,'#ffca69');
+      burst(particles,x,y,color,22,random);shockwave(particles,x,y,'#ffca69',48);
       audio.play('snap');state.banner='JOINT SNAPPED!';state.bannerTime=1.8;
       state.peakStress=Math.max(state.peakStress,failure.percent);
       state.hitStop=2;state.cameraShake=8;

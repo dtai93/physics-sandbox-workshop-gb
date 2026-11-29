@@ -22,9 +22,9 @@ export function burst(particles, x, y, color, count = 14, random = () => .5) {
   }
 }
 
-export function shockwave(particles, x, y, color = '#ffbd65') {
+export function shockwave(particles, x, y, color = '#ffbd65', radius = 95) {
   const life = .8;
-  emit(particles, { x, y, vx: 0, vy: 0, size: 8, life, max: life, color, ring: true });
+  emit(particles, { x, y, vx: 0, vy: 0, size: 8, radius, life, max: life, color, ring: true });
 }
 
 export function dustCloud(particles, x, y, random = () => .5) {

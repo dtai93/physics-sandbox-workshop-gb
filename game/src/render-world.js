@@ -79,7 +79,7 @@ export function drawWorld(ctx, world, particles, weakPoints = [], showStress = t
     ctx.globalAlpha=Math.max(0,p.life/p.max);
     if(p.ring){
       ctx.strokeStyle=p.color;ctx.lineWidth=7*p.life/p.max+1;ctx.beginPath();
-      ctx.arc(p.x,p.y,p.size+(1-p.life/p.max)*150,0,Math.PI*2);ctx.stroke();
+      ctx.arc(p.x,p.y,p.size+(1-p.life/p.max)*(p.radius||95),0,Math.PI*2);ctx.stroke();
     }else if(p.dust){
       ctx.fillStyle=p.color;ctx.beginPath();ctx.ellipse(p.x,p.y,p.size*1.35,p.size*.72,0,0,Math.PI*2);ctx.fill();
     }else{
