@@ -15,6 +15,7 @@ import { installInput } from './input.js';
 import { stageShot } from './shots.js';
 import { updateGapGoal } from './goals.js';
 import { createAudio } from './audio.js';
+import { drawScreens, handleScreenClick, handleScreenKey } from './screens.js';
 
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
 const seed=Number(new URLSearchParams(location.search).get('seed')||1)>>>0;
@@ -27,8 +28,8 @@ function bindCollisions(){
 }
 bindCollisions();
 
-function reset(){
-  Object.assign(state,createGameState());particles.length=0;pinStart=null;accumulator=0;bindCollisions();
+function reset(levelIndex=state.levelIndex,screen='game'){
+  Object.assign(state,createGameState(levelIndex));state.screen=screen;state.mode='BUILD';particles.length=0;pinStart=null;accumulator=0;bindCollisions();
 }
 
 function blast(){
@@ -76,17 +77,26 @@ installInput(canvas,state,{
   blast,
   sound:()=>audio.play('ui'),
   mute:()=>{state.muted=audio.toggle();return state.muted;},
+  screenKey:key=>{
+    const level=state.levelIndex,screen=state.screen,handled=handleScreenKey(state,key);
+    if(level!==state.levelIndex||(screen==='levels'&&state.screen==='game')||((screen==='result'||screen==='failed')&&(key==='enter'||key==='r')))reset(state.levelIndex,'game');
+    return handled;
+  },
+  screenClick:point=>{
+    const level=state.levelIndex,screen=state.screen;handleScreenClick(state,point);
+    if(level!==state.levelIndex||(screen==='levels'&&state.screen==='game')||screen==='result'||screen==='failed')reset(state.levelIndex,'game');
+  },
 });
 
 function update(){
-  if(state.mode==='SIMULATE'){
+  if(state.mode==='SIMULATE'&&state.screen!=='pause'){
     driveMotors(state.world,state.reverse?-1:1);
     advanceWorld(state.world,state.slow);
     if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
     updateJointStress(state.world,(x,y)=>{
       burst(particles,x,y,'#ffcf61',12,random);audio.play('snap');state.banner='JOINT SNAPPED!';state.bannerTime=1.8;
     });
-    if(updateGapGoal(state))audio.play('goal');
+    if(state.screen==='game'&&updateGapGoal(state)){audio.play('goal');state.screen='result';}
   }else if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
   updateParticles(particles,STEP_MS/1000);
 }
@@ -107,7 +117,7 @@ function draw(){
     ctx.globalAlpha=1;
     ctx.fillStyle='#e2f8f6';ctx.font='bold 12px system-ui';ctx.fillText(`${Math.round(spec.cost)}$  •  LEN ${spec.w??spec.radius*2}px  •  ${Math.round(state.angle*57.3)}°`,pointer.x+18,pointer.y-18);
   }
-  drawHud(ctx,state);drawToolbar(ctx,state);
+  drawHud(ctx,state);drawToolbar(ctx,state);drawScreens(ctx,state);
   window.__shotReady=true;
 }
 

@@ -7,6 +7,7 @@ export function installInput(canvas, state, callbacks) {
   canvas.addEventListener('pointerdown', event => {
     const point = pointerPosition(event, canvas);
     callbacks.sound();
+    if (state.screen !== 'game') return callbacks.screenClick(point);
     if (point.y > 600) return callbacks.toolbar(point);
     if (state.mode === 'SIMULATE') return callbacks.grabStart(point);
     callbacks.buildClick(point);
@@ -21,6 +22,7 @@ export function installInput(canvas, state, callbacks) {
     if (event.repeat) return;
     const key = event.key.toLowerCase();
     callbacks.sound();
+    if (callbacks.screenKey(key)) return;
     if (event.code === 'Space') { event.preventDefault(); callbacks.toggle(); }
     else if (key === 'r') callbacks.reset();
     else if (key === 't') state.slow = !state.slow;

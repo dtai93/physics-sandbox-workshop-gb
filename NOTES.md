@@ -6,3 +6,11 @@ The motor cart and Gap Run flag provide a playable starter challenge with reset-
 Four deterministic captures show build, airborne play, bridge collapse and a goal result.
 Remaining: flesh out level select and goals beyond Gap Run, then polish more impact effects.
 Next phase: expand objectives and play-test placement, stability, and restore behavior.
+
+Phase 2 added five named challenge definitions with individual budgets and targets.
+Goal completion now scores stars and stores each level's best result locally.
+Added title, level-select, pause, and result overlays with keyboard and pointer navigation.
+Level selection uses number keys or canvas clicks; P pauses and L opens the selector.
+Build placement now checks the selected level's budget.
+Regenerated the four deterministic JPEG captures and visually checked each image.
+The result screenshot now includes the score card over the live canyon scene.

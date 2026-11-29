@@ -1,24 +1,28 @@
 import { PALETTE } from './config.js';
 import { CATALOG } from './parts-catalog.js';
+import { LEVELS } from './levels.js';
 
 function panel(ctx,x,y,w,h){ctx.fillStyle='rgba(20,34,47,.94)';ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(255,224,164,.48)';ctx.lineWidth=1;ctx.strokeRect(x+.5,y+.5,w-1,h-1);}
 
 export function drawHud(ctx,state) {
   const {world}=state;
+  const level=LEVELS[state.levelIndex]||LEVELS[0];
   panel(ctx,18,16,220,82);
   ctx.fillStyle=state.mode==='BUILD'?'#69d3ef':'#ff9b60';ctx.fillRect(18,16,7,82);
+  ctx.fillStyle='rgba(20,34,47,.96)';ctx.fillRect(30,53,198,20);
+  ctx.fillStyle=PALETTE.paper;ctx.font='bold 14px system-ui';ctx.fillText(`${level.name} / LEVEL ${state.levelIndex+1}`,36,68);
   ctx.fillStyle=ctx.fillStyle;ctx.font='bold 22px system-ui';ctx.fillText(state.mode,36,45);
-  ctx.fillStyle=PALETTE.paper;ctx.font='bold 14px system-ui';ctx.fillText('GAP RUN  •  LEVEL 01',36,68);
   ctx.fillStyle='#a8c7d0';ctx.font='12px system-ui';ctx.fillText('RIVET RAVINE WORKSHOP',36,87);
   panel(ctx,468,14,344,94);
-  ctx.fillStyle=PALETTE.gold;ctx.font='bold 15px system-ui';ctx.fillText('GOAL  /  GAP RUN',486,39);
+  ctx.fillStyle=PALETTE.gold;ctx.font='bold 15px system-ui';ctx.fillText(`GOAL  /  ${level.name}`,486,39);
   ctx.fillStyle=state.reached?'#9ee3a2':'#fff0d0';ctx.font='bold 13px system-ui';
-  ctx.fillText(`${state.reached?'✓':'□'} Cart reaches the flag`,486,61);
-  ctx.fillStyle='#f3cb76';ctx.font='bold 20px system-ui';ctx.fillText(state.reached?'★★★':'☆☆☆',486,91);
+  ctx.fillText(`${state.reached?'✓':'□'} ${level.goal}`,486,61);
+  const stars=state.bestStars?.[state.levelIndex]||0;
+  ctx.fillStyle='#f3cb76';ctx.font='bold 20px system-ui';ctx.fillText('★'.repeat(stars)+'☆'.repeat(3-stars),486,91);
   ctx.fillStyle='#b9ced0';ctx.font='11px system-ui';ctx.fillText('1 GOAL  •  2 UNDER BUDGET  •  3 NO SNAPS',576,90);
   panel(ctx,1018,16,244,82);
-  ctx.fillStyle=PALETTE.paper;ctx.font='bold 13px system-ui';ctx.fillText(`BUDGET  $${state.spent} / $420`,1032,40);
-  ctx.fillStyle='#344a51';ctx.fillRect(1032,48,210,9);ctx.fillStyle=state.spent>360?'#ef6855':'#e7b962';ctx.fillRect(1032,48,210*Math.min(1,state.spent/420),9);
+  ctx.fillStyle=PALETTE.paper;ctx.font='bold 13px system-ui';ctx.fillText(`BUDGET  $${state.spent} / $${level.budget}`,1032,40);
+  ctx.fillStyle='#344a51';ctx.fillRect(1032,48,210,9);ctx.fillStyle=state.spent>level.budget?'#ef6855':'#e7b962';ctx.fillRect(1032,48,210*Math.min(1,state.spent/level.budget),9);
   ctx.fillStyle='#c9d8d1';ctx.font='bold 12px system-ui';ctx.fillText(`PARTS ${world.parts.length}   JOINTS ${world.joints.length}`,1032,76);
   ctx.fillText(`TIME ${world.elapsed.toFixed(1)}s   BEST ${state.best}★`,1032,92);
   panel(ctx,356,116,568,32);

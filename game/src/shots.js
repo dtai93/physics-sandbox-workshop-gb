@@ -7,6 +7,8 @@ import { burst, updateParticles } from './particles.js';
 
 export function stageShot(name, state, particles, random) {
   const world = state.world;
+  state.screen = 'game';
+  if (name === 'build') state.mode = 'BUILD';
   if (name === 'collapse') {
     const bridge=[490,602,714,826].map(x=>makePart(world,'plank',x,505));
     for(let i=0;i<bridge.length-1;i++)connectParts(world,bridge[i],bridge[i+1],{x:(bridge[i].position.x+bridge[i+1].position.x)/2,y:505});
@@ -37,5 +39,6 @@ export function stageShot(name, state, particles, random) {
   }
   if(name==='collapse')state.banner=world.broken?'JOINT SNAPPED!  •  BRIDGE FAILURE':'BRIDGE UNDER LOAD!  •  REBUILD';
   state.bannerTime=20;
+  if (name === 'result') state.screen = 'result';
   return state;
 }

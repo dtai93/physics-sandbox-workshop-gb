@@ -2,10 +2,11 @@ import { CATALOG } from './parts-catalog.js';
 import { createPhysicsWorld } from './physics-world.js';
 import { makePart } from './part-factory.js';
 import { connectParts } from './joints.js';
+import { readStars } from './levels.js';
 
-export function createGameState() {
+export function createGameState(levelIndex = 0) {
   const world = createPhysicsWorld();
-  const state = { world, mode: 'BUILD', selected: 'plank', angle: 0, reverse: false, slow: false, muted: false, snap: true, banner: 'BUILD A WAY ACROSS THE RAVINE', bannerTime: 3, best: 0, reached: false, history: [], undo: [], grab: null, startX: 0 };
+  const state = { world, screen: 'title', levelIndex, bestStars: readStars(), mode: 'SIMULATE', selected: 'plank', angle: 0, reverse: false, slow: false, muted: false, snap: true, banner: 'BUILD A WAY ACROSS THE RAVINE', bannerTime: 3, best: 0, reached: false, history: [], undo: [], grab: null, startX: 0 };
   const chassis = makePart(world, 'girder', 300, 490);
   const leftWheel = makePart(world, 'motor', 263, 523);
   const rightWheel = makePart(world, 'motor', 337, 523);
@@ -13,8 +14,19 @@ export function createGameState() {
   connectParts(world, chassis, leftWheel, leftWheel.position);
   connectParts(world, chassis, rightWheel, rightWheel.position);
   connectParts(world, chassis, cargo, cargo.position);
-  const ramp = makePart(world, 'plank', 397, 511, -.22);
+  const ramp = makePart(world, 'plank', 397, 511, levelIndex === 3 ? -.48 : -.22);
   connectParts(world, chassis, ramp, { x: 349, y: 481 });
+  if (levelIndex === 1) {
+    const tower = [makePart(world,'stone',965,548),makePart(world,'stone',965,495),makePart(world,'stone',965,442)];
+    const bell = makePart(world,'wheel',965,385);
+    connectParts(world,tower[0],tower[1],{x:965,y:520});
+    connectParts(world,tower[1],tower[2],{x:965,y:468});
+    connectParts(world,tower[2],bell,{x:965,y:412});
+  } else if (levelIndex === 2) {
+    const lift = makePart(world,'crate',500,540);
+    const balloon = makePart(world,'balloon',500,488);
+    connectParts(world,lift,balloon,{x:500,y:514});
+  }
   state.startX = chassis.position.x;
   state.history.push(...world.parts.map(part => ({ kind: part.plugin.kind, x: part.position.x, y: part.position.y, angle: part.angle })));
   state.initialBuild = state.history.slice();

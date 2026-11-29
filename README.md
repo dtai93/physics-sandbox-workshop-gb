@@ -4,13 +4,13 @@
 [![rank](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/dtai93/physics-sandbox-workshop-gb/rank.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
 [![reward](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/dtai93/physics-sandbox-workshop-gb/reward.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
 
-Rivet Ravine is a 2D physics workshop where you build a cart and bridge from timber, steel, wheels, rope, springs, cargo and powered parts. Simulate the Gap Run, watch joints strain and snap, then stop to restore your build and try again. A warm, layered canyon, hand-drawn materials, and locally synthesized WebAudio cues bring each construction to life.
+Rivet Ravine is a 2D construction sandbox where you build machines from timber, steel, rope, wheels, springs, cargo and powered parts. Choose a canyon challenge, simulate your build, watch joints strain and snap, then restore and improve it. A warm workshop landscape, hand-drawn materials, level goals, stars and synthesized audio make every test feel substantial.
 
 The physics engine is Matter.js 0.20.0 (MIT), vendored locally.
 
 ## Controls
 
-Click to place on the 24 px grid; use Q/E to rotate, V to move, J to pin, X to delete, and Ctrl+Z to undo. Space runs or restores the simulation; R resets, T slows time, F reverses motors, B detonates a barrel, C clears the build, and M mutes.
+Enter or click to start; choose a level with 1-5 or click its row. Click to place on the 24 px grid; use Q/E to rotate, V to move, J to pin, X to delete, and Ctrl+Z to undo. Space runs or restores the simulation; R resets, T slows time, F reverses motors, B detonates a barrel, C clears the build, P pauses, L opens level select, and M mutes.
 
 ## Parts
 
@@ -18,7 +18,7 @@ Wood plank, steel girder, rope, wheel, motor wheel, spring strut, thruster, lift
 
 ## Levels
 
-Gap Run is the current goal challenge: get the cart across the canyon to the flag. The workshop budget and build/simulate/repair loop support iterative free construction.
+Gap Run sends the cart to the far flag; Topple the Tower challenges you to break through its defenses, and Cargo Lift rewards raising a crate. Long Jump scores a distant launch, while Free Play removes the construction budget. Earn up to three stars for completion, budget discipline and an intact build.
 
 ## Run it
 

@@ -3,6 +3,7 @@ import { CATALOG } from './parts-catalog.js';
 import { makePart, removePart } from './part-factory.js';
 import { connectParts } from './joints.js';
 import { recordPart } from './game-state.js';
+import { LEVELS } from './levels.js';
 
 const { Query, Vector } = window.Matter;
 
@@ -12,7 +13,7 @@ export function placePart(state, point) {
   const y = state.snap ? Math.round(point.y / GRID) * GRID : point.y;
   const body = makePart(world, state.selected, x, y, state.angle);
   if (!body) return false;
-  const limit = 420;
+  const limit = LEVELS[state.levelIndex]?.budget ?? 420;
   if (state.spent + CATALOG[state.selected].cost > limit) {
     removePart(world, body);
     state.banner = 'OVER BUDGET!'; state.bannerTime = 1.8;
