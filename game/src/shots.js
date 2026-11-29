@@ -31,7 +31,7 @@ export function stageShot(name, state, particles, random) {
     const bell=makePart(world,'wheel',1010,386);
     bell.plugin.kind='bell';
     connectParts(world,tower[2],bell,{x:1010,y:412});
-    makePart(world,'blast',855,465);
+    makePart(world,'blast',710,465);
     state.spent+=234;
     state.mode = 'SIMULATE';
     detonateBarrels(world,undefined,undefined,(x,y)=>{
@@ -59,7 +59,7 @@ export function stageShot(name, state, particles, random) {
   if(name==='collapse'){
     const bell=world.parts.find(part=>part.plugin.kind==='bell');
     if(bell)window.Matter.Body.setVelocity(bell,{x:4.5,y:7});
-    particles.push({x:855,y:465,vx:0,vy:0,size:72,life:.8,max:.8,color:'#ffe08a',ring:true});
+    particles.push({x:710,y:465,vx:0,vy:0,size:88,life:.8,max:.8,color:'#ffe08a',ring:true});
     state.banner='BLAST WAVE!  •  BELL AIRBORNE';
   }
   state.bannerTime=20;

@@ -21,3 +21,9 @@ The build shot now shows a connected half-bridge, grid joints and a labeled plan
 The collapse shot stages a barrel blast, expanding shockwave, falling stone tower and brass bell.
 Material rendering adds timber grain, darker plank ends, stone bevels, bell brass and wheel blur.
 The result shot retains the finished vehicle beneath the three-star completion card.
+
+Phase 4 refreshed and inspected all four 1280x720 captures at full and thumbnail size.
+The cover and build scenes now frame their vehicle and construction more prominently.
+The collapse shockwave is centered on the tumbling cart; the bell and tower debris remain visible.
+The result overlay is brighter so the completed vehicle and canyon still read behind the score.
+All screenshots remain under 256 KiB and the packaged dossier hash matches across two runs.

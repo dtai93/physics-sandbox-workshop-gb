@@ -31,7 +31,7 @@ export function handleScreenClick(state, point) {
 export function drawScreens(ctx, state) {
   const screen = state.screen;
   if (!screen || screen === 'game') return;
-  ctx.fillStyle = 'rgba(10,20,29,.78)';
+  ctx.fillStyle = screen === 'result' ? 'rgba(10,20,29,.42)' : 'rgba(10,20,29,.78)';
   ctx.fillRect(0, 0, 1280, 720);
   ctx.textAlign = 'center';
   if (screen === 'title') {

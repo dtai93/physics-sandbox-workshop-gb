@@ -109,10 +109,15 @@ function draw(){
   ctx.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,0,0);
   drawTerrain(ctx,WIDTH,HEIGHT,state.world.elapsed);
   if(state.mode==='BUILD')drawBlueprintGrid(ctx);
-  if(shot==='cover'){
+  const framing={
+    cover:{x:-440,y:-330,scale:1.55},
+    build:{x:-96,y:-80,scale:1.15},
+    collapse:{x:-77,y:-54,scale:1.12},
+  }[shot];
+  if(framing){
     ctx.save();
-    ctx.translate(-280,-245);
-    ctx.scale(1.35,1.35);
+    ctx.translate(framing.x,framing.y);
+    ctx.scale(framing.scale,framing.scale);
     drawWorld(ctx,state.world,particles);
     ctx.restore();
   }else drawWorld(ctx,state.world,particles);
