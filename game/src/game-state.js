@@ -31,12 +31,8 @@ export function createGameState(levelIndex = 0) {
   state.history.push(...world.parts.map(part => ({ kind: part.plugin.kind, x: part.position.x, y: part.position.y, angle: part.angle })));
   state.initialBuild = state.history.slice();
   state.spent = world.parts.reduce((sum, part) => sum + CATALOG[part.plugin.kind].cost, 0);
-  state.best = readBest();
+  state.best = state.bestStars[levelIndex] || 0;
   return state;
-}
-
-function readBest() {
-  try { return Number(localStorage.getItem('rivet-ravine.best') || 0); } catch { return 0; }
 }
 
 export function toggleSimulation(state) {
