@@ -23,6 +23,7 @@ export function updateGapGoal(state) {
   }
   if (!complete) return false;
   state.reached = true;
+  state.world.goalReached = true;
   state.best = state.world.broken === 0 && state.spent <= level.budget ? 3 : state.spent <= level.budget ? 2 : 1;
   state.bestStars = saveStars(state.levelIndex, state.best);
   const peak = Math.round(state.peakStress || 0);

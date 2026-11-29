@@ -1,5 +1,7 @@
 import { drawMaterial } from './render-materials.js';
 
+const leaders = [];
+
 export function drawWorld(ctx, world, particles, weakPoints = [], showStress = true, previewLoads = null) {
   for(const body of world.parts){
     const speed=Math.hypot(body.velocity.x,body.velocity.y);
@@ -17,9 +19,21 @@ export function drawWorld(ctx, world, particles, weakPoints = [], showStress = t
       ctx.fillStyle='#d85f43';ctx.fillRect(-39,-38,55,31);
       ctx.fillStyle='#a8e3e7';ctx.fillRect(-32,-33,17,13);ctx.fillRect(-11,-33,18,13);
       ctx.fillStyle='#f4c86e';ctx.fillRect(-39,-9,55,4);
+      ctx.fillStyle='#f7e1b5';ctx.font='bold 6px system-ui';ctx.fillText('RAVINE WORKS',-37,-14);
       ctx.fillStyle='#f2d8af';ctx.beginPath();ctx.arc(-14,-42,8,0,Math.PI*2);ctx.fill();
       ctx.fillStyle='#e65d4e';ctx.beginPath();ctx.arc(-14,-46,9,Math.PI,Math.PI*2);ctx.fill();
+      ctx.fillStyle='#24313a';ctx.beginPath();
+      if(world.goalReached)ctx.arc(-17,-42,1.5,0,Math.PI*2);
+      else if(world.failures.length)ctx.arc(-17,-42,2.2,0,Math.PI*2);
+      else ctx.arc(-17,-42,1.5,0,Math.PI*2);
+      ctx.fill();
+      ctx.strokeStyle='#7d403a';ctx.lineWidth=1.5;ctx.beginPath();
+      if(world.goalReached)ctx.arc(-12,-38,3,Math.PI,Math.PI*2);
+      else if(world.failures.length)ctx.arc(-12,-39,3,0,Math.PI);
+      else ctx.moveTo(-14,-38),ctx.lineTo(-10,-38);
+      ctx.stroke();
       ctx.fillStyle='#fff0d0';ctx.font='bold 11px system-ui';ctx.fillText('3.5 t',24,-12);
+      ctx.fillStyle='#f7e6bd';ctx.font='bold 9px system-ui';ctx.fillText('PIP',-24,-55);
       ctx.restore();
     }
     if(body.plugin.kind==='crate'){
@@ -30,22 +44,25 @@ export function drawWorld(ctx, world, particles, weakPoints = [], showStress = t
       ctx.strokeStyle='#8c5549';ctx.lineWidth=2;ctx.beginPath();ctx.arc(x,y+3,4,.2,Math.PI-.2);ctx.stroke();
     }
   }
-  const leaders=world.joints.slice().sort((a,b)=>b.plugin.load-a.plugin.load).slice(0,4);
+  leaders.length = 0;
+  for (const joint of world.joints) leaders.push(joint);
+  leaders.sort((a,b)=>b.plugin.load-a.plugin.load);
+  leaders.length = Math.min(4, leaders.length);
   for(const joint of world.joints){
     const a=joint.bodyA.position,b=joint.bodyB.position;
     const va=window.Matter.Vector.rotate(joint.pointA,joint.bodyA.angle),vb=window.Matter.Vector.rotate(joint.pointB,joint.bodyB.angle);
-    const p={x:a.x+va.x,y:a.y+va.y};
+    const px=a.x+va.x,py=a.y+va.y;
     const load=previewLoads?previewLoads[joint.plugin.id]||0:joint.plugin.load;
     ctx.strokeStyle=load>1?'#f05549':load>.65?'#f1bd52':'#73d99a';ctx.lineWidth=load>.65?4:3;
-    ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(b.x+vb.x,b.y+vb.y);ctx.stroke();
+    ctx.beginPath();ctx.moveTo(px,py);ctx.lineTo(b.x+vb.x,b.y+vb.y);ctx.stroke();
     ctx.fillStyle=ctx.strokeStyle;
-    if(joint.plugin.mode==='hinge'){ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f8e6bd';ctx.lineWidth=2;ctx.stroke();}
-    else {ctx.fillRect(p.x-5,p.y-5,10,10);ctx.strokeStyle='#f8e6bd';ctx.lineWidth=1;ctx.strokeRect(p.x-5,p.y-5,10,10);}
+    if(joint.plugin.mode==='hinge'){ctx.beginPath();ctx.arc(px,py,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f8e6bd';ctx.lineWidth=2;ctx.stroke();}
+    else {ctx.fillRect(px-5,py-5,10,10);ctx.strokeStyle='#f8e6bd';ctx.lineWidth=1;ctx.strokeRect(px-5,py-5,10,10);}
     if(showStress&&leaders.includes(joint)){
       const percent=Math.round(joint.plugin.load*100),kn=(joint.plugin.load*(joint.plugin.strength*110+12)*.08).toFixed(1);
-      ctx.fillStyle='#18252b';ctx.fillRect(p.x-35,p.y-29,70,21);
+      ctx.fillStyle='#18252b';ctx.fillRect(px-35,py-29,70,21);
       ctx.fillStyle='#fff0d0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
-      ctx.fillText(`${kn} kN  ${percent}%`,p.x,p.y-14);ctx.textAlign='left';
+      ctx.fillText(`${kn} kN  ${percent}%`,px,py-14);ctx.textAlign='left';
     }
   }
   for(const [index,failure] of world.failures.entries()){
@@ -63,6 +80,8 @@ export function drawWorld(ctx, world, particles, weakPoints = [], showStress = t
     if(p.ring){
       ctx.strokeStyle=p.color;ctx.lineWidth=7*p.life/p.max+1;ctx.beginPath();
       ctx.arc(p.x,p.y,p.size+(1-p.life/p.max)*150,0,Math.PI*2);ctx.stroke();
+    }else if(p.dust){
+      ctx.fillStyle=p.color;ctx.beginPath();ctx.ellipse(p.x,p.y,p.size*1.35,p.size*.72,0,0,Math.PI*2);ctx.fill();
     }else{
       ctx.fillStyle=p.color;ctx.beginPath();ctx.arc(p.x,p.y,p.size,0,Math.PI*2);ctx.fill();
     }

@@ -2,6 +2,8 @@ import { PALETTE } from './config.js';
 import { CATALOG } from './parts-catalog.js';
 import { LEVELS } from './levels.js';
 
+const loadedScratch = [];
+
 function panel(ctx,x,y,w,h,fill='rgba(16,30,42,.96)'){
   ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(255,224,164,.62)';
   ctx.lineWidth=2;ctx.strokeRect(x+1,y+1,w-2,h-2);
@@ -29,12 +31,22 @@ export function drawHud(ctx,state){
   ctx.fillStyle='#d7e4dc';ctx.font='bold 16px system-ui';
   ctx.fillText(`PARTS ${world.parts.length}  JOINTS ${world.joints.length}`,992,83);
   ctx.fillText(`TIME ${world.elapsed.toFixed(1)}s  BEST ${state.best||0}★`,992,105);
+  ctx.fillStyle='#b9d8d6';ctx.font='bold 13px system-ui';ctx.textAlign='center';
+  ctx.fillText(`SIM 60 Hz  ·  ${world.parts.length} BODIES`,640,132);ctx.textAlign='left';
+  if(state.slow&&state.mode==='SIMULATE'){
+    panel(ctx,1020,127,244,38,'rgba(125,43,35,.97)');
+    ctx.fillStyle='#fff0d0';ctx.font='bold 19px system-ui';ctx.textAlign='center';
+    ctx.fillText('SLOW-MO  0.25×',1142,153);ctx.textAlign='left';
+  }
   panel(ctx,16,137,284,190);
   ctx.fillStyle='#f4d184';ctx.font='bold 19px system-ui';
   ctx.fillText(state.mode==='SIMULATE'?'STRESS LADDER':'STRESS CHECK',31,164);
   if(state.mode==='SIMULATE'){
-    const loaded=world.joints.slice().sort((a,b)=>b.plugin.load-a.plugin.load).slice(0,5);
-    loaded.forEach((joint,i)=>{
+    loadedScratch.length=0;
+    for(const joint of world.joints)loadedScratch.push(joint);
+    loadedScratch.sort((a,b)=>b.plugin.load-a.plugin.load);
+    if(loadedScratch.length>5)loadedScratch.length=5;
+    loadedScratch.forEach((joint,i)=>{
       const y=190+i*26,pct=Math.round(joint.plugin.load*100),color=pct>100?'#ff554c':pct>65?'#ffc04c':'#80d69c';
       ctx.fillStyle='#fff1d2';ctx.font='bold 14px system-ui';ctx.fillText(`${joint.plugin.id}  ${pct}%`,31,y);
       ctx.fillStyle='#344951';ctx.fillRect(127,y-12,150,9);ctx.fillStyle=color;ctx.fillRect(127,y-12,150*Math.min(1,pct/130),9);

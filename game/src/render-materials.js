@@ -37,14 +37,18 @@ export function drawMaterial(ctx, body) {
     ctx.strokeStyle='#9ac5ca';ctx.lineWidth=2;ctx.strokeRect(-36,-12,72,24);
   } else {
     ctx.beginPath(); ctx.moveTo(verts[0].x-body.position.x,verts[0].y-body.position.y);
-    for(const v of verts.slice(1))ctx.lineTo(v.x-body.position.x,v.y-body.position.y);ctx.closePath();
+    for(let i=1;i<verts.length;i++){const v=verts[i];ctx.lineTo(v.x-body.position.x,v.y-body.position.y);}ctx.closePath();
     ctx.fillStyle=kind==='girder'?'#557f88':kind==='crate'?'#b57b43':kind==='blast'?'#b8493d':kind==='stone'?'#77756d':'#a66b42';ctx.fill();
     ctx.strokeStyle=kind==='girder'?'#b9d1c5':'#e5b46d';ctx.lineWidth=2;ctx.stroke();
     const width=kind==='crate'||kind==='blast'?36:112, height=kind==='crate'?36:kind==='blast'?44:14;
     if(kind==='plank'||kind==='girder'){
       ctx.strokeStyle=kind==='plank'?'#754934':'#34565f';ctx.lineWidth=2;
       for(let y=-height/2+4;y<height/2;y+=5){ctx.beginPath();ctx.moveTo(-width/2+5,y);ctx.lineTo(width/2-5,y+1);ctx.stroke();}
-      if(kind==='girder'){ctx.fillStyle='#e2c47e';for(let x=-width/2+12;x<width/2;x+=16){ctx.beginPath();ctx.arc(x,0,2.4,0,Math.PI*2);ctx.fill();}}
+      if(kind==='girder'){
+        ctx.fillStyle='#314f58';
+        for(let x=-width/2+18;x<width/2-8;x+=25){ctx.beginPath();ctx.moveTo(x,-height/2+3);ctx.lineTo(x+10,0);ctx.lineTo(x,height/2-3);ctx.closePath();ctx.fill();}
+        ctx.fillStyle='#e2c47e';for(let x=-width/2+12;x<width/2;x+=16){ctx.beginPath();ctx.arc(x,0,2.4,0,Math.PI*2);ctx.fill();}
+      }
       if(kind==='plank'){
         ctx.fillStyle='#70442f';ctx.fillRect(-width/2,-height/2,7,height);ctx.fillRect(width/2-7,-height/2,7,height);
         ctx.strokeStyle='rgba(244,196,119,.75)';ctx.lineWidth=1;

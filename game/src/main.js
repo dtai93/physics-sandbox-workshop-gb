@@ -7,7 +7,7 @@ import { placePart, pickPart, eraseAt, undoPart, clearBuild } from './build-tool
 import { connectParts, updateJointStress } from './joints.js';
 import { driveMotors } from './motors-and-thrusters.js';
 import { detonateBarrels } from './explosives.js';
-import { burst, updateParticles } from './particles.js';
+import { burst, dustCloud, shockwave, updateParticles } from './particles.js';
 import { drawTerrain } from './terrain.js';
 import { drawWorld } from './render-world.js';
 import { drawHud, drawToolbar, drawBlueprintGrid, chooseToolbar } from './hud.js';
@@ -27,11 +27,25 @@ const random=seededRandom(seed),particles=[];
 const strobe=createStrobeCam();
 const audio=createAudio();
 let state=createGameState(shot==='cover'||shot==='build'||shot==='result'?4:shot==='collapse'?6:0),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
+let vignette=null;
 
 function bindCollisions(){
-  installCollisions(state.world,(x,y)=>burst(particles,x,y,'#d9b178',7,random));
+  installCollisions(state.world,(x,y,pair,speed)=>{
+    const body=pair.bodyA.plugin?.kind?pair.bodyA:pair.bodyB;
+    const color=body.plugin?.kind==='girder'?'#9bd2d0':body.plugin?.kind==='stone'?'#d8c6a5':'#e0ad68';
+    if(pair.bodyA.label==='ground'||pair.bodyB.label==='ground')dustCloud(particles,x,y,random);
+    else burst(particles,x,y,color,Math.min(18,Math.round(speed*1.2)),random);
+    if(speed>8)shockwave(particles,x,y,'#fff0c1');
+    if(speed>7)audio.play(body.plugin?.kind==='girder'?'clang':'wood');
+  });
 }
 bindCollisions();
+
+function advanceCoach(step){
+  if(state.levelIndex!==0)return;
+  state.coachStep=Math.max(state.coachStep,step);
+  if(state.coachStep>=3){state.coachVisible=false;localStorage.setItem('rivet-ravine.coached','1');}
+}
 
 function reset(levelIndex=state.levelIndex,screen='game'){
   Object.assign(state,createGameState(levelIndex));state.screen=screen;state.mode='BUILD';particles.length=0;pinStart=null;accumulator=0;bindCollisions();
@@ -40,15 +54,10 @@ function reset(levelIndex=state.levelIndex,screen='game'){
 function blast(){
   detonateBarrels(state.world,undefined,undefined,(x,y)=>{
     burst(particles,x,y,'#ffb34e',36,random);
+    shockwave(particles,x,y);
     audio.play('blast');
     state.banner='BLAST WAVE!';state.bannerTime=1.6;
   });
-
-  function advanceCoach(step){
-    if(state.levelIndex!==0)return;
-    state.coachStep=Math.max(state.coachStep,step);
-    if(state.coachStep>=3){state.coachVisible=false;localStorage.setItem('rivet-ravine.coached','1');}
-  }
 }
 
 installInput(canvas,state,{
@@ -120,14 +129,25 @@ installInput(canvas,state,{
 
 function update(){
   if(state.mode==='SIMULATE'&&state.screen!=='pause'){
-    driveMotors(state.world,state.reverse?-1:1,state.pistonExtended);
-    advanceWorld(state.world,state.slow);
-    recordStrobe(strobe,state.world);
+    if(state.hitStop>0){state.hitStop--;state.cameraShake=Math.max(0,(state.cameraShake||0)-.7);}
+    else {
+      driveMotors(state.world,state.reverse?-1:1,state.pistonExtended);
+      advanceWorld(state.world,state.slow);
+      recordStrobe(strobe,state.world);
+      state.cameraShake=Math.max(0,(state.cameraShake||0)-.45);
+    }
     if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
-    updateJointStress(state.world,(x,y,failure)=>{
-      burst(particles,x,y,'#ffcf61',12,random);audio.play('snap');state.banner='JOINT SNAPPED!';state.bannerTime=1.8;
+    if(state.hitStop<=0)updateJointStress(state.world,(x,y,failure)=>{
+      const color=failure.a==='girder'||failure.b==='girder'?'#9bd2d0':'#e0ad68';
+      burst(particles,x,y,color,22,random);shockwave(particles,x,y,'#ffca69');
+      audio.play('snap');state.banner='JOINT SNAPPED!';state.bannerTime=1.8;
       state.peakStress=Math.max(state.peakStress,failure.percent);
+      state.hitStop=2;state.cameraShake=8;
     });
+    for(const joint of state.world.joints){
+      if(joint.plugin.load>.8&&!joint.plugin.creakPlayed){audio.play('creak');joint.plugin.creakPlayed=true;}
+      if(joint.plugin.load<.55)joint.plugin.creakPlayed=false;
+    }
     state.peakStress=Math.max(state.peakStress,...state.world.joints.map(joint=>joint.plugin.load*100));
     if(state.screen==='game'&&updateGapGoal(state)){audio.play('goal');state.screen='result';}
   }else if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
@@ -138,9 +158,11 @@ function draw(){
   const dpr=window.devicePixelRatio||1;
   if(canvas.width!==Math.round(innerWidth*dpr)||canvas.height!==Math.round(innerHeight*dpr)){
     canvas.width=Math.round(innerWidth*dpr);canvas.height=Math.round(innerHeight*dpr);
+    vignette=ctx.createRadialGradient(WIDTH/2,HEIGHT/2,230,WIDTH/2,HEIGHT/2,740);
+    vignette.addColorStop(0,'rgba(24,18,24,0)');vignette.addColorStop(1,'rgba(24,12,22,.58)');
   }
   ctx.setTransform(canvas.width/WIDTH,0,0,canvas.height/HEIGHT,0,0);
-  drawTerrain(ctx,WIDTH,HEIGHT,state.world.elapsed);
+  drawTerrain(ctx,WIDTH,HEIGHT,state.world.elapsed,state.levelIndex);
   if(state.mode==='BUILD')drawBlueprintGrid(ctx);
   const framing={
     cover:{x:-440,y:-330,scale:1.55},
@@ -149,7 +171,7 @@ function draw(){
   }[shot];
   if(framing){
     ctx.save();
-    ctx.translate(framing.x,framing.y);
+    ctx.translate(framing.x+(state.cameraShake?Math.sin(state.world.elapsed*88)*state.cameraShake:0),framing.y);
     ctx.scale(framing.scale,framing.scale);
     if(shot==='collapse'){
       ctx.fillStyle='rgba(117,220,140,.13)';ctx.fillRect(990,430,190,130);
@@ -165,6 +187,7 @@ function draw(){
     drawStrobe(ctx,strobe,state.strobeVisible||state.slow||shot==='cover');
     drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE',state.mode==='BUILD'?state.previewLoads:null);
   }
+  if(state.slow&&state.mode==='SIMULATE'&&vignette){ctx.fillStyle=vignette;ctx.fillRect(0,0,WIDTH,HEIGHT);}
   if(state.screen==='game'&&state.mode==='BUILD'&&state.selected!=='select'&&state.selected!=='pin'){
     const spec=CATALOG[state.selected];ctx.globalAlpha=.48;ctx.fillStyle='#78ecf3';
     if(spec.radius){ctx.beginPath();ctx.arc(pointer.x,pointer.y,spec.radius,0,Math.PI*2);ctx.fill();}
