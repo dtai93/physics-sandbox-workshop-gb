@@ -3,6 +3,7 @@ import { CATALOG } from './parts-catalog.js';
 import { LEVELS } from './levels.js';
 
 const loadedScratch = [];
+const labelBoxes = [];
 
 function panel(ctx,x,y,w,h,fill='rgba(16,30,42,.96)'){
   ctx.fillStyle=fill;ctx.fillRect(x,y,w,h);ctx.strokeStyle='rgba(255,224,164,.62)';
@@ -46,7 +47,8 @@ export function drawHud(ctx,state){
     if(loadedScratch.length>5)loadedScratch.length=5;
     loadedScratch.forEach((joint,i)=>{
       const y=190+i*26,pct=Math.round(joint.plugin.load*100),color=pct>100?'#ff554c':pct>65?'#ffc04c':'#80d69c';
-      ctx.fillStyle='#fff1d2';ctx.font='bold 14px system-ui';ctx.fillText(`${joint.plugin.id}  ${pct}%`,31,y);
+      const kn=(joint.plugin.load*(joint.plugin.strength*110+12)*.08).toFixed(1);
+      ctx.fillStyle='#fff1d2';ctx.font='bold 12px system-ui';ctx.fillText(`${joint.plugin.id} ${pct}% ${kn}kN`,31,y);
       ctx.fillStyle='#344951';ctx.fillRect(127,y-12,150,9);ctx.fillStyle=color;ctx.fillRect(127,y-12,150*Math.min(1,pct/130),9);
     });
     ctx.fillStyle='#b9d8d6';ctx.font='bold 14px system-ui';
@@ -57,7 +59,7 @@ export function drawHud(ctx,state){
     ctx.fillStyle='#fff0d0';ctx.font='bold 15px system-ui';
     ctx.fillText(`${state.lastFailures.length} WEAK POINTS MARKED`,31,234);
   }
-  if(state.world.failures.length||state.lastFailures.length){
+  if(state.mode==='SIMULATE'&&(state.world.failures.length||state.lastFailures.length)){
     const failures=state.world.failures.length?state.world.failures:state.lastFailures;
     panel(ctx,980,137,284,228,'rgba(49,25,32,.97)');
     ctx.fillStyle='#ff7770';ctx.font='bold 19px system-ui';ctx.fillText('FAILURE CHAIN',996,164);
@@ -75,8 +77,8 @@ export function drawHud(ctx,state){
     }
   }
   if(state.bannerTime>0){
-    panel(ctx,376,126,528,44,'rgba(120,28,34,.97)');ctx.fillStyle='#fff1dc';
-    ctx.font='bold 22px system-ui';ctx.textAlign='center';ctx.fillText(state.banner,640,156);ctx.textAlign='left';
+    panel(ctx,414,126,452,38,'rgba(120,28,34,.97)');ctx.fillStyle='#fff1dc';
+    ctx.font='bold 18px system-ui';ctx.textAlign='center';ctx.fillText(state.banner,640,151);ctx.textAlign='left';
   }
   if(state.prediction){
     panel(ctx,506,178,268,34,'rgba(24,92,68,.97)');
@@ -110,8 +112,8 @@ export function drawToolbar(ctx,state){
   panel(ctx,1065,725,204,46,stop?'#a93437':'#247a67');
   ctx.fillStyle='#fff4df';ctx.font='bold 22px system-ui';ctx.textAlign='center';
   ctx.fillText(stop?'■  STOP [SPACE]':'▶  PLAY [SPACE]',1167,756);ctx.textAlign='left';
-  ctx.fillStyle='#e8eee6';ctx.font='bold 14px system-ui';
-  ctx.fillText(`V SELECT  J PIN  H ${((state.jointMode||'weld').toUpperCase())}  Q/E ROTATE  E ACTUATE  F PREVIEW  O STROBE  P BLUEPRINT  R RESET  T SLOW  B BLAST`,12,792);
+  ctx.fillStyle='#e8eee6';ctx.font='bold 12px system-ui';
+  ctx.fillText(`SPACE PLAY/STOP  R RESET  G GRAB  T SLOW  O STROBE  P BLUEPRINT  F STRESS  H ${((state.jointMode||'weld').toUpperCase())}  Q/E ROTATE  E PISTON  V SELECT  J PIN  X DELETE  CTRL+Z UNDO  C CLEAR  B BLAST  ? HELP  M MUTE`,12,792);
   if(state.hoveredPart&&CATALOG[state.hoveredPart]){
     const spec=CATALOG[state.hoveredPart],x=Math.max(12,Math.min(920,(state.pointer?.x||640)-150));
     panel(ctx,x,490,300,150,'rgba(12,34,46,.98)');

@@ -47,7 +47,7 @@ export function stageShot(name,state,particles,random,strobe){
       connectParts(state.world,deck[4],brace,{x:710,y:500});
     }
     state.spent+=26;state.banner='BUILD IMPROVEMENT  ·  BRACE THE WEAK POINT';
-    state.bannerTime=20;
+    state.bannerTime=0;
     state.previewLoads=predictStress(state.world).loads;
     state.hoveredPart='girder';state.pointer={x:690,y:470};
   }else if(name==='collapse'){
@@ -55,17 +55,17 @@ export function stageShot(name,state,particles,random,strobe){
     state.spent+=34;
     detonateBarrels(state.world,undefined,undefined,(x,y)=>{
       burst(particles,x,y,'#ffb34e',40,random);
-      particles.push({x,y,vx:0,vy:0,size:36,life:1,max:1,color:'#ffe08a',ring:true});
+      particles.push({x,y,vx:0,vy:0,size:20,life:1,max:1,color:'#ffe08a',ring:true});
     });
-    runSteps(state,particles,random,50,false,false,strobe);
+    runSteps(state,particles,random,26,false,false,strobe);
     state.banner='WATER TOWER DROP  ·  BLAST ZONE';
-    state.bannerTime=20;
+    state.bannerTime=0;
     for(const body of state.world.parts){
       if(body.plugin.kind==='stone')window.Matter.Body.setVelocity(body,{x:4,y:5});
     }
-    runSteps(state,particles,random,24,false,false,strobe);
+    runSteps(state,particles,random,12,false,false,strobe);
     state.lastFailures=state.world.failures.slice();
-    particles.push({x:860,y:470,vx:0,vy:0,size:92,life:1,max:1,color:'#ffe08a',ring:true});
+    particles.push({x:860,y:470,vx:0,vy:0,size:48,life:1,max:1,color:'#ffe08a',ring:true});
   }else if(name==='result'){
     state.reached=true;state.mode='BUILD';state.banner='GOAL REACHED!  ·  3 STARS';state.best=3;
     state.runCompare={previous:{peak:142,snaps:3,budget:620,time:8.4,stars:1},current:{peak:78,snaps:0,budget:620,time:6.2,stars:3}};

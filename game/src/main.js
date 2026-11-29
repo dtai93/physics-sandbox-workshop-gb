@@ -166,7 +166,7 @@ function draw(){
   const framing={
     cover:{x:-440,y:-330,scale:1.55},
     build:{x:-96,y:-80,scale:1.15},
-    collapse:{x:-220,y:0,scale:1},
+    collapse:{x:-525,y:-140,scale:1.25},
   }[shot];
   if(framing){
     ctx.save();
@@ -175,7 +175,7 @@ function draw(){
     if(shot==='collapse'){
       ctx.fillStyle='rgba(117,220,140,.13)';ctx.fillRect(990,430,190,130);
       ctx.strokeStyle='#8fe8a6';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.strokeRect(990,430,190,130);ctx.setLineDash([]);
-      ctx.fillStyle='#e6ffe7';ctx.font='bold 20px system-ui';ctx.fillText('TARGET ZONE',1004,422);
+      ctx.fillStyle='#e6ffe7';ctx.font='bold 20px system-ui';ctx.fillText('TARGET ZONE',1090,422);
     }
     if(state.mode==='SIMULATE')drawBlueprintGhost(ctx,{...(state.savedBuild||{}),world:state.world},state.blueprintVisible!==false);
     drawStrobe(ctx,strobe,state.strobeVisible||state.slow||shot==='cover');

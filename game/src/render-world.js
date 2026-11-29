@@ -1,6 +1,7 @@
 import { drawMaterial } from './render-materials.js';
 
 const leaders = [];
+const labelBoxes = [];
 
 export function drawWorld(ctx, world, particles, weakPoints = [], showStress = true, previewLoads = null) {
   for(const body of world.parts){
@@ -48,6 +49,7 @@ export function drawWorld(ctx, world, particles, weakPoints = [], showStress = t
   for (const joint of world.joints) leaders.push(joint);
   leaders.sort((a,b)=>b.plugin.load-a.plugin.load);
   leaders.length = Math.min(4, leaders.length);
+  labelBoxes.length = 0;
   for(const joint of world.joints){
     const a=joint.bodyA.position,b=joint.bodyB.position;
     const va=window.Matter.Vector.rotate(joint.pointA,joint.bodyA.angle),vb=window.Matter.Vector.rotate(joint.pointB,joint.bodyB.angle);
@@ -60,9 +62,12 @@ export function drawWorld(ctx, world, particles, weakPoints = [], showStress = t
     else {ctx.fillRect(px-5,py-5,10,10);ctx.strokeStyle='#f8e6bd';ctx.lineWidth=1;ctx.strokeRect(px-5,py-5,10,10);}
     if(showStress&&leaders.includes(joint)){
       const percent=Math.round(joint.plugin.load*100),kn=(joint.plugin.load*(joint.plugin.strength*110+12)*.08).toFixed(1);
-      ctx.fillStyle='#18252b';ctx.fillRect(px-35,py-29,70,21);
+      let labelY=py-14;
+      while(labelBoxes.some(box=>Math.abs(px-box.x)<76&&Math.abs(labelY-box.y)<23))labelY-=24;
+      labelBoxes.push({x:px,y:labelY});
+      ctx.fillStyle='#18252b';ctx.fillRect(px-38,labelY-15,76,21);
       ctx.fillStyle='#fff0d0';ctx.font='bold 12px system-ui';ctx.textAlign='center';
-      ctx.fillText(`${kn} kN  ${percent}%`,px,py-14);ctx.textAlign='left';
+      ctx.fillText(`${kn} kN  ${percent}%`,px,labelY);ctx.textAlign='left';
     }
   }
   for(const [index,failure] of world.failures.entries()){

@@ -4,21 +4,23 @@
 [![rank](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/dtai93/physics-sandbox-workshop-gb/rank.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300/leaderboard?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
 [![reward](https://make.fun/badge/best-physics-sandbox-game-20261129-0300/dtai93/physics-sandbox-workshop-gb/reward.svg)](https://make.fun/bounty/best-physics-sandbox-game-20261129-0300?utm_source=github&utm_medium=readme&utm_campaign=best-physics-sandbox-game-20261129-0300)
 
-Rivet Ravine is a 2D construction sandbox where you build machines from timber, steel, rope, wheels, springs, cargo and powered parts. Choose a canyon challenge, simulate your build, watch joints strain and snap, then restore and improve it. A warm workshop landscape, hand-drawn materials, level goals, stars and synthesized audio make every test feel substantial.
+Rivet Ravine is a 2D physics construction sandbox set in a layered canyon workshop. Build bridges, vehicles, lifts and demolition rigs from twelve materials and powered parts, then run them under gravity and real collision loads. Seven goal challenges plus Free Play reward experiments, repairs and stronger second attempts.
 
-The physics engine is Matter.js 0.20.0 (MIT), vendored locally.
+Crash Forensics records each break and its likely fix; Strobe Cam and Blueprint Ghost make motion and deflection readable, while Stress Preview predicts weak joints and Run Compare shows whether a redesign improved the build.
+
+Physics engine: Matter.js 0.20.0 (MIT), vendored locally.
 
 ## Controls
 
-Enter or click to start; choose a level with 1-8 or click its row. Click to place on the 24 px grid; use Q/E to rotate, V to move, J to pin, H to toggle weld/hinge, X to delete, and Ctrl+Z to undo. Space runs or restores the simulation; A selects the piston, E actuates it, R resets, T slows time, F previews joint stress, O toggles motion ghosts, P toggles the blueprint, B detonates a barrel, C clears the build, Escape pauses, L opens level select, and M mutes.
+Enter or click to start; use 1-8 in level select. In BUILD, click to place on the grid, Q/E to rotate, V to move, J to pin, H to switch weld/hinge, X to delete, Ctrl+Z to undo, and C to clear. Space runs or restores the simulation; G toggles mouse grabbing, T slows time, O toggles Strobe Cam, P toggles Blueprint Ghost, F previews stress, E actuates the piston, and B detonates a barrel. Use 1-9 and 0 for the first ten parts, S for stone, and A for piston. R resets, ? reopens coaching, M mutes, Escape pauses, L opens level select, and P resumes from pause.
 
 ## Parts
 
-Wood plank, steel girder, rope, wheel, motor wheel, spring strut, thruster, lift balloon, cargo crate, blast barrel, stone block and hydraulic piston. Use the H toggle to connect parts with a rotating hinge pin or rigid weld.
+Wood plank [1], steel girder [2], rivet rope [3], wheel [4], motor wheel [5], spring strut [6], thruster [7], lift balloon [8], cargo crate [9], blast barrel [0], stone block [S], and hydraulic piston [A]. The H toggle selects a rotating hinge pin or rigid weld.
 
 ## Levels
 
-Gap Run sends the cart to the far flag; Topple the Tower, Cargo Lift, Long Jump and Ravine Sprint test demolition, lifting, launch distance and speed. Truck Bridge loads a mixed-material truss with a delivery truck, and Water Tower Drop rewards a controlled demolition. Free Play removes the construction budget. Earn up to three stars for completion, budget discipline and an intact build.
+Gap Run, Topple the Tower, Cargo Lift, Long Jump, Truck Bridge, Ravine Sprint, and Water Tower Drop challenge crossing, demolition, lifting and heavy-load construction. Free Play removes the budget. Earn up to three stars for reaching the goal, staying under budget, and avoiding snapped joints.
 
 ## Run it
 

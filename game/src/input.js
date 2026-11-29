@@ -9,7 +9,10 @@ export function installInput(canvas, state, callbacks) {
     callbacks.sound();
     if (state.screen !== 'game') return callbacks.screenClick(point);
     if (point.y > 668) return callbacks.toolbar(point);
-    if (state.mode === 'SIMULATE') return callbacks.grabStart(point);
+    if (state.mode === 'SIMULATE') {
+      if (state.grabMode) callbacks.grabStart(point);
+      return;
+    }
     callbacks.buildClick(point);
   });
   canvas.addEventListener('pointermove', event => {
@@ -26,6 +29,7 @@ export function installInput(canvas, state, callbacks) {
     if (event.code === 'Space') { event.preventDefault(); callbacks.toggle(); }
     else if (key === 'r') callbacks.reset();
     else if (key === 't') state.slow = !state.slow;
+    else if (key === 'g') state.grabMode = !state.grabMode;
     else if (key === 'o') state.strobeVisible = !state.strobeVisible;
     else if (key === 'p') state.blueprintVisible = state.blueprintVisible === false;
     else if (key === 'f') callbacks.preview ? callbacks.preview() : state.reverse = !state.reverse;

@@ -31,7 +31,7 @@ export function handleScreenClick(state, point) {
 export function drawScreens(ctx, state) {
   const screen = state.screen;
   if (!screen || screen === 'game') return;
-  ctx.fillStyle = screen === 'result' ? 'rgba(10,20,29,.42)' : 'rgba(10,20,29,.78)';
+  ctx.fillStyle = screen === 'result' ? 'rgba(10,20,29,.18)' : 'rgba(10,20,29,.78)';
   ctx.fillRect(0, 0, 1280, 800);
   ctx.textAlign = 'center';
   if (screen === 'title') {
@@ -56,7 +56,7 @@ export function drawScreens(ctx, state) {
   } else {
     const result = screen === 'result';
     const box = result ? { x: 250, y: 170, w: 780, h: 470 } : { x: 360, y: 220, w: 560, h: 280 };
-    ctx.fillStyle = result ? 'rgba(25,44,57,.72)' : '#192c39'; ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.fillStyle = result ? 'rgba(25,44,57,.66)' : '#192c39'; ctx.fillRect(box.x, box.y, box.w, box.h);
     ctx.strokeStyle = '#f2bd66'; ctx.lineWidth = 3; ctx.strokeRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
     ctx.fillStyle = '#f2bd66'; ctx.font = '900 39px system-ui';
     ctx.fillText(screen === 'pause' ? 'PAUSED' : screen === 'failed' ? 'TRY AGAIN' : 'GOAL REACHED!', 640, result ? 222 : 288);
@@ -79,8 +79,21 @@ export function drawScreens(ctx, state) {
         ctx.textAlign = 'left';
       });
     }
+    if(result){
+      const stars=readStars();
+      stars[state.levelIndex]=Math.max(stars[state.levelIndex],state.best||0);
+      ctx.textAlign='left';ctx.fillStyle='#a9eef0';ctx.font='bold 12px system-ui';
+      ctx.fillText('LEVEL STARS',292,555);
+      const shortNames=['GAP','TOWER','CARGO','JUMP','TRUCK','SPRINT','DROP','FREE'];
+      shortNames.forEach((name,index)=>{
+        const x=384+index*78;
+        ctx.fillStyle='#fff0d0';ctx.fillText(`${index+1} ${name}`,x,548);
+        ctx.fillStyle='#f3cb76';ctx.fillText(`${'★'.repeat(stars[index])}${'☆'.repeat(3-stars[index])}`,x,565);
+      });
+    }
     ctx.fillStyle = '#8fe8ef'; ctx.font = 'bold 15px system-ui';
-    ctx.fillText('ENTER IMPROVE / RETRY     N NEXT LEVEL     P RESUME', 640, result ? 612 : 455);
+    ctx.textAlign='center';
+    ctx.fillText(result?'ENTER IMPROVE / RETRY     N NEXT LEVEL     CLICK TO RETURN':screen==='pause'?'ENTER RESUME':'ENTER RETRY', 640, result ? 612 : 455);
   }
   ctx.textAlign = 'left';
 }

@@ -53,3 +53,11 @@ Cached wood-grain and steel-scale canvases enrich members; the delivery truck ca
 Matter sleeping is enabled, and render stress lists and polygon loops reuse storage instead of allocating slices.
 Pip reacts to live failure and goal state; deterministic shots now stage a three-break cover and cleaner repair view.
 All four 1280x800 captures were regenerated or checked and visually reviewed at full size.
+
+V2 phase 4 tightened the cover banner, added readable kN values to the stress ladder, and spaced overlapping member tags.
+The cover is busy and mid-collapse with a clear FAILURE CHAIN and kN ladder; strobe silhouettes and the blueprint ghost are visible but subtle at thumbnail size.
+The build shot clearly labels weak-point rings, predicted load outcome, active girder, cost, angle and tooltip; the upper sky remains more open than top entries.
+The collapse shot now frames the airborne tank and target zone larger, with a numbered failure marker and load labels; its shockwave still dominates and strobe/blueprint ghosts are not prominent.
+The result shot clearly labels RUN 1 versus RUN 2 and the level-star strip; the card still covers much of the finished bridge, while forensics and motion ghosts are not its focus.
+G now toggles simulation grabbing, the controls legend includes the full key set, and README describes all twelve parts and eight level entries.
+All four final JPEGs are 1280x800 and under 256 KiB; two package runs produced identical dossier hashes.
