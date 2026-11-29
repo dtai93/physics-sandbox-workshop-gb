@@ -1,6 +1,6 @@
 import { drawMaterial } from './render-materials.js';
 
-export function drawWorld(ctx, world, particles, weakPoints = [], showStress = true) {
+export function drawWorld(ctx, world, particles, weakPoints = [], showStress = true, previewLoads = null) {
   for(const body of world.parts){
     const speed=Math.hypot(body.velocity.x,body.velocity.y);
     if(speed>3){
@@ -35,7 +35,8 @@ export function drawWorld(ctx, world, particles, weakPoints = [], showStress = t
     const a=joint.bodyA.position,b=joint.bodyB.position;
     const va=window.Matter.Vector.rotate(joint.pointA,joint.bodyA.angle),vb=window.Matter.Vector.rotate(joint.pointB,joint.bodyB.angle);
     const p={x:a.x+va.x,y:a.y+va.y};
-    ctx.strokeStyle=joint.plugin.load>.68?'#f05549':joint.plugin.load>.35?'#f1bd52':'#9ed0a0';ctx.lineWidth=joint.plugin.load>.68?4:3;
+    const load=previewLoads?previewLoads[joint.plugin.id]||0:joint.plugin.load;
+    ctx.strokeStyle=load>1?'#f05549':load>.65?'#f1bd52':'#73d99a';ctx.lineWidth=load>.65?4:3;
     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(b.x+vb.x,b.y+vb.y);ctx.stroke();
     ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
     if(showStress&&leaders.includes(joint)){

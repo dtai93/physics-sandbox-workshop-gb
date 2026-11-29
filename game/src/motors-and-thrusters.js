@@ -1,6 +1,6 @@
 const { Body } = window.Matter;
 
-export function driveMotors(world, throttle = 1) {
+export function driveMotors(world, throttle = 1, pistonExtended = false) {
   for (const body of world.parts) {
     if (body.plugin.kind === 'motor') {
       Body.applyForce(body, body.position, { x: .0018 * throttle, y: -.00005 });
@@ -10,6 +10,10 @@ export function driveMotors(world, throttle = 1) {
       Body.applyForce(body,body.position,force);
     } else if (body.plugin.kind === 'balloon') {
       Body.applyForce(body,body.position,{x:0,y:-.0011});
+    } else if (body.plugin.kind === 'piston') {
+      body.plugin.extended = pistonExtended;
+      const direction = window.Matter.Vector.rotate({ x: pistonExtended ? .0017 : -.0017, y: 0 }, body.angle);
+      Body.applyForce(body, body.position, direction);
     }
   }
 }

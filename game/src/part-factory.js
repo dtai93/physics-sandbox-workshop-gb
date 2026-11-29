@@ -14,6 +14,7 @@ export function makePart(world, kind, x, y, angle = 0) {
   body.plugin.cost = spec.cost;
   body.plugin.strength = spec.strength;
   body.plugin.serial = world.parts.length + 1;
+  if (kind === 'piston') body.plugin.extended = false;
   world.parts.push(body);
   Composite.add(world.engine.world, body);
   return body;

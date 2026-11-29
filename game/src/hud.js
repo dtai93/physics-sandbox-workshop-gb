@@ -78,28 +78,28 @@ export function drawToolbar(ctx,state){
   const names=Object.keys(CATALOG);
   names.forEach((kind,index)=>{
     const spec=CATALOG[kind],row=index<6?0:1,col=row===0?index:index-6;
-    const x=8+col*210,y=674+row*51,active=state.selected===kind;
-    ctx.fillStyle=active?'#176a79':'#273b46';ctx.fillRect(x,y,204,46);
-    ctx.strokeStyle=active?'#8af5f3':'#71898b';ctx.lineWidth=active?3:1;ctx.strokeRect(x+1,y+1,202,44);
-    ctx.fillStyle=active?'#aaf4f5':'#f1cb80';ctx.font='bold 23px system-ui';ctx.fillText(spec.icon,x+8,y+31);
-    ctx.fillStyle='#fff4dc';ctx.font='bold 13px system-ui';ctx.fillText(spec.label,x+42,y+19);
-    ctx.fillStyle='#cfdfdb';ctx.font='bold 13px system-ui';ctx.fillText(`[${spec.key}]  $${spec.cost}`,x+42,y+38);
+    const x=8+col*174,y=674+row*51,active=state.selected===kind;
+    ctx.fillStyle=active?'#176a79':'#273b46';ctx.fillRect(x,y,168,46);
+    ctx.strokeStyle=active?'#8af5f3':'#71898b';ctx.lineWidth=active?3:1;ctx.strokeRect(x+1,y+1,166,44);
+    ctx.fillStyle=active?'#aaf4f5':'#f1cb80';ctx.font='bold 21px system-ui';ctx.fillText(spec.icon,x+7,y+30);
+    ctx.fillStyle='#fff4dc';ctx.font='bold 11px system-ui';ctx.fillText(spec.label,x+34,y+19);
+    ctx.fillStyle='#cfdfdb';ctx.font='bold 12px system-ui';ctx.fillText(`[${spec.key}]  $${spec.cost}`,x+34,y+38);
   });
   const stop=state.mode==='SIMULATE';
   panel(ctx,1065,725,204,46,stop?'#a93437':'#247a67');
   ctx.fillStyle='#fff4df';ctx.font='bold 22px system-ui';ctx.textAlign='center';
   ctx.fillText(stop?'■  STOP [SPACE]':'▶  PLAY [SPACE]',1167,756);ctx.textAlign='left';
   ctx.fillStyle='#e8eee6';ctx.font='bold 14px system-ui';
-  ctx.fillText('V SELECT  J PIN  X DELETE  Q/E ROTATE  C CLEAR  R RESET  T SLOW  G GRAB  B BLAST  M MUTE',12,792);
+  ctx.fillText(`V SELECT  J PIN  H ${((state.jointMode||'weld').toUpperCase())}  Q/E ROTATE  E ACTUATE  F PREVIEW  O STROBE  P BLUEPRINT  R RESET  T SLOW  B BLAST`,12,792);
 }
 
 export function chooseToolbar(state,point){
   const names=Object.keys(CATALOG);
   if(point.y>=674&&point.y<=720){
-    const kind=names[Math.floor((point.x-8)/210)];
+    const kind=names[Math.floor((point.x-8)/174)];
     if(kind)state.selected=kind;
   }else if(point.y>=725&&point.y<=771&&point.x<1065){
-    const kind=names[6+Math.floor((point.x-8)/210)];
+    const kind=names[6+Math.floor((point.x-8)/174)];
     if(kind)state.selected=kind;
   }
 }

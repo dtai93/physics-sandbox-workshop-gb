@@ -1,6 +1,6 @@
 const { Constraint, Composite, Vector } = window.Matter;
 
-export function connectParts(world, a, b, point) {
+export function connectParts(world, a, b, point, mode = 'weld') {
   if (!a || !b || a === b) return null;
   const joint = Constraint.create({
     bodyA: a,
@@ -9,11 +9,13 @@ export function connectParts(world, a, b, point) {
     pointB: Vector.rotate(Vector.sub(point, b.position), -b.angle),
     length: 0,
     stiffness: .92,
+    angularStiffness: mode === 'hinge' ? 0 : .35,
     damping: .08,
     label: 'riveted pin',
   });
   joint.plugin.strength = Math.min(a.plugin.strength, b.plugin.strength) * 5;
   joint.plugin.load = 0;
+  joint.plugin.mode = mode;
   joint.plugin.id = `J${world.nextJointId++}`;
   world.joints.push(joint);
   Composite.add(world.engine.world, joint);

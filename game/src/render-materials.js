@@ -28,6 +28,13 @@ export function drawMaterial(ctx, body) {
     for(let x=-10;x<=10;x+=10){ctx.beginPath();ctx.moveTo(x,-19);ctx.quadraticCurveTo(x+4,0,x,19);ctx.stroke();}
     ctx.fillStyle='#f6d084';ctx.beginPath();ctx.moveTo(-5,22);ctx.lineTo(5,22);ctx.lineTo(0,29);ctx.fill();
     ctx.strokeStyle='#ddc18d';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,28);ctx.lineTo(0,48);ctx.stroke();
+  } else if(kind==='piston'){
+    ctx.fillStyle='#455a61';ctx.fillRect(-36,-12,72,24);
+    ctx.strokeStyle='#d2e0d9';ctx.lineWidth=2;
+    for(let x=-27;x<=27;x+=9){ctx.beginPath();ctx.moveTo(x,-9);ctx.lineTo(x+4,9);ctx.stroke();}
+    ctx.fillStyle='#d89d4c';ctx.fillRect(body.plugin.extended?0:-20,-5,body.plugin.extended?34:20,10);
+    ctx.fillStyle='#e7e5d6';ctx.fillRect(body.plugin.extended?29: -2,-3,8,6);
+    ctx.strokeStyle='#9ac5ca';ctx.lineWidth=2;ctx.strokeRect(-36,-12,72,24);
   } else {
     ctx.beginPath(); ctx.moveTo(verts[0].x-body.position.x,verts[0].y-body.position.y);
     for(const v of verts.slice(1))ctx.lineTo(v.x-body.position.x,v.y-body.position.y);ctx.closePath();

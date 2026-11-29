@@ -18,6 +18,7 @@ import { createAudio } from './audio.js';
 import { drawScreens, handleScreenClick, handleScreenKey } from './screens.js';
 import { createStrobeCam, recordStrobe, drawStrobe } from './strobe-cam.js';
 import { drawBlueprintGhost } from './blueprint-ghost.js';
+import { predictStress } from './stress-preview.js';
 
 const canvas=document.querySelector('#game'),ctx=canvas.getContext('2d');
 const seed=Number(new URLSearchParams(location.search).get('seed')||1)>>>0;
@@ -61,7 +62,7 @@ installInput(canvas,state,{
     if(state.selected==='select'){state.drag=pickPart(state,point);return;}
     if(state.selected==='pin'){
       const body=pickPart(state,point);
-      if(body&&pinStart&&body!==pinStart){connectParts(state.world,pinStart,body,point);pinStart=null;state.banner='PIN JOINT ADDED';}
+      if(body&&pinStart&&body!==pinStart){connectParts(state.world,pinStart,body,point,state.jointMode||'weld');pinStart=null;state.banner=`${(state.jointMode||'WELD').toUpperCase()} ADDED`;}
       else if(body)pinStart=body;
       return;
     }
@@ -82,6 +83,12 @@ installInput(canvas,state,{
   undo:()=>undoPart(state),
   clear:()=>{if(state.mode==='BUILD')clearBuild(state);},
   blast,
+  preview:()=>{
+    if(state.mode!=='BUILD')return;
+    const result=predictStress(state.world);
+    state.previewLoads=result.loads;
+    state.prediction=result.failed?`PREDICTED: FAILS AT ${result.failed}`:'PREDICTED: HOLDS';
+  },
   sound:()=>audio.play('ui'),
   mute:()=>{state.muted=audio.toggle();return state.muted;},
   screenKey:key=>{
@@ -97,7 +104,7 @@ installInput(canvas,state,{
 
 function update(){
   if(state.mode==='SIMULATE'&&state.screen!=='pause'){
-    driveMotors(state.world,state.reverse?-1:1);
+    driveMotors(state.world,state.reverse?-1:1,state.pistonExtended);
     advanceWorld(state.world,state.slow);
     recordStrobe(strobe,state.world);
     if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
@@ -128,12 +135,12 @@ function draw(){
     ctx.scale(framing.scale,framing.scale);
     if(state.mode==='SIMULATE')drawBlueprintGhost(ctx,{...(state.savedBuild||{}),world:state.world},state.blueprintVisible!==false);
     drawStrobe(ctx,strobe,state.strobeVisible||state.slow||shot==='cover');
-    drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE');
+    drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE',state.mode==='BUILD'?state.previewLoads:null);
     ctx.restore();
   }else{
     if(state.mode==='SIMULATE')drawBlueprintGhost(ctx,{...(state.savedBuild||{}),world:state.world},state.blueprintVisible!==false);
     drawStrobe(ctx,strobe,state.strobeVisible||state.slow||shot==='cover');
-    drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE');
+    drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE',state.mode==='BUILD'?state.previewLoads:null);
   }
   if(state.mode==='BUILD'&&state.selected!=='select'&&state.selected!=='pin'){
     const spec=CATALOG[state.selected];ctx.globalAlpha=.48;ctx.fillStyle='#78ecf3';
