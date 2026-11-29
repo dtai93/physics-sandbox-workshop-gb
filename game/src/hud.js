@@ -71,6 +71,15 @@ export function drawHud(ctx,state){
     ctx.fillStyle='#e3ffe9';ctx.font='bold 17px system-ui';ctx.textAlign='center';
     ctx.fillText(state.prediction,640,201);ctx.textAlign='left';
   }
+  if(state.coachVisible&&state.levelIndex===0){
+    panel(ctx,330,365,620,148,'rgba(12,35,48,.97)');
+    ctx.fillStyle='#8fe8ef';ctx.font='bold 22px system-ui';ctx.fillText('QUICK START  [?]',352,397);
+    const steps=['PICK STEEL GIRDER [2]','DRAG NODE TO NODE','SPACE = TEST'];
+    steps.forEach((text,i)=>{
+      ctx.fillStyle=state.coachStep>i?'#86e7a2':'#fff0d0';ctx.font='bold 18px system-ui';
+      ctx.fillText(`${state.coachStep>i?'✓':'○'}  ${i+1}  ${text}`,358,431+i*27);
+    });
+  }
 }
 
 export function drawToolbar(ctx,state){
@@ -91,6 +100,16 @@ export function drawToolbar(ctx,state){
   ctx.fillText(stop?'■  STOP [SPACE]':'▶  PLAY [SPACE]',1167,756);ctx.textAlign='left';
   ctx.fillStyle='#e8eee6';ctx.font='bold 14px system-ui';
   ctx.fillText(`V SELECT  J PIN  H ${((state.jointMode||'weld').toUpperCase())}  Q/E ROTATE  E ACTUATE  F PREVIEW  O STROBE  P BLUEPRINT  R RESET  T SLOW  B BLAST`,12,792);
+  if(state.hoveredPart&&CATALOG[state.hoveredPart]){
+    const spec=CATALOG[state.hoveredPart],x=Math.max(12,Math.min(920,(state.pointer?.x||640)-150));
+    panel(ctx,x,490,300,150,'rgba(12,34,46,.98)');
+    ctx.fillStyle='#9af1ed';ctx.font='bold 19px system-ui';ctx.fillText(spec.label,x+16,520);
+    ctx.fillStyle='#fff0d0';ctx.font='bold 16px system-ui';
+    ctx.fillText(`MASS ${spec.mass} kg  ·  STRENGTH ${(spec.strength*100).toFixed(0)} kN`,x+16,552);
+    ctx.fillText(`COST $${spec.cost}  ·  ${spec.radius?'ROUND':'LENGTH '+spec.w+' px'}`,x+16,579);
+    ctx.fillStyle='#f3cc7a';ctx.font='bold 14px system-ui';
+    ctx.fillText(state.hoveredPart==='piston'?'EXTENDS TO PUSH / BRACE':'BUILT FOR LOADS AND IMPACTS',x+16,610);
+  }
 }
 
 export function chooseToolbar(state,point){

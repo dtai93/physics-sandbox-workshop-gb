@@ -43,18 +43,27 @@ function blast(){
     audio.play('blast');
     state.banner='BLAST WAVE!';state.bannerTime=1.6;
   });
+
+  function advanceCoach(step){
+    if(state.levelIndex!==0)return;
+    state.coachStep=Math.max(state.coachStep,step);
+    if(state.coachStep>=3){state.coachVisible=false;localStorage.setItem('rivet-ravine.coached','1');}
+  }
 }
 
 installInput(canvas,state,{
-  toggle:()=>{toggleSimulation(state);accumulator=0;},
+  toggle:()=>{toggleSimulation(state);accumulator=0;if(state.coachVisible)advanceCoach(3);},
   reset,
-  selectKey:key=>{const match=Object.entries(CATALOG).find(([,part])=>part.key===key);if(match)state.selected=match[0];},
+  selectKey:key=>{const match=Object.entries(CATALOG).find(([,part])=>part.key===key);if(match){state.selected=match[0];if(match[0]==='girder')advanceCoach(1);}},
+  help:()=>{state.coachVisible=true;},
   toolbar:point=>{
     if(point.y>=725&&point.x>=1065)toggleSimulation(state);
     else chooseToolbar(state,point);
   },
   pointer:point=>{
     pointer=point;
+    state.pointer=point;
+    state.hoveredPart=point.y>=674&&point.y<725?Object.keys(CATALOG)[Math.floor((point.x-8)/174)]:null;
     if(state.grab)state.grab.pointB=point;
     if(state.drag){window.Matter.Body.setPosition(state.drag,point);}
   },
@@ -67,6 +76,7 @@ installInput(canvas,state,{
       return;
     }
     placePart(state,point);
+    if(state.coachVisible)advanceCoach(2);
   },
   grabStart:point=>{
     const body=pickPart(state,point);if(!body)return;

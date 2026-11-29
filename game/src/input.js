@@ -32,6 +32,7 @@ export function installInput(canvas, state, callbacks) {
     else if (key === 'm') state.muted = callbacks.mute();
     else if (key === 'c') callbacks.clear();
     else if (key === 'h') state.jointMode = state.jointMode === 'hinge' ? 'weld' : 'hinge';
+    else if (key === '?') callbacks.help ? callbacks.help() : state.coachVisible = !state.coachVisible;
     else if (key === 'e' && state.mode === 'SIMULATE') state.pistonExtended = !state.pistonExtended;
     else if (key === 'q' || key === 'e') state.angle += key === 'q' ? -.12 : .12;
     else if (key === 'x') callbacks.erase();
