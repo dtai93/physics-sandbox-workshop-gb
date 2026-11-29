@@ -6,7 +6,7 @@ import { readStars } from './levels.js';
 
 export function createGameState(levelIndex = 0) {
   const world = createPhysicsWorld();
-  const state = { world, screen: 'title', levelIndex, bestStars: readStars(), mode: 'SIMULATE', selected: 'plank', angle: 0, reverse: false, slow: false, muted: false, snap: true, banner: 'BUILD A WAY ACROSS THE RAVINE', bannerTime: 3, best: 0, reached: false, history: [], undo: [], grab: null, startX: 0, lastFailures: [], runFailures: [], jointMode: 'weld' };
+  const state = { world, screen: 'title', levelIndex, bestStars: readStars(), mode: 'SIMULATE', selected: 'plank', angle: 0, reverse: false, slow: false, muted: false, snap: true, banner: 'BUILD A WAY ACROSS THE RAVINE', bannerTime: 3, best: 0, reached: false, history: [], undo: [], grab: null, startX: 0, lastFailures: [], runFailures: [], jointMode: 'weld', peakStress: 0 };
   state.coachVisible = levelIndex === 0 && localStorage.getItem('rivet-ravine.coached') !== '1';
   state.coachStep = 0;
   const chassis = makePart(world, 'girder', 300, 490);
@@ -69,6 +69,7 @@ export function toggleSimulation(state) {
     };
     state.mode = 'SIMULATE';
     state.runFailures = [];
+    state.peakStress = 0;
     state.world.failures.length = 0;
     state.banner = 'SIMULATE! WATCH YOUR BUILD'; state.bannerTime = 2.2;
   } else {

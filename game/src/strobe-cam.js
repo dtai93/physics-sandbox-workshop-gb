@@ -34,11 +34,17 @@ export function drawStrobe(ctx, cam, enabled) {
   }
   if (cam.path.length > 2) {
     ctx.save(); ctx.strokeStyle = '#9cf5ef'; ctx.fillStyle = '#eafff8';
+    ctx.font = 'bold 14px system-ui';
     ctx.setLineDash([4, 7]); ctx.lineWidth = 2; ctx.beginPath();
     cam.path.forEach((point, i) => i ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
     ctx.stroke(); ctx.setLineDash([]);
     const first = cam.path[0], last = cam.path[cam.path.length - 1];
     ctx.fillText(`AIRTIME ${(last.time - first.time).toFixed(1)} s · ${(Math.abs(last.x - first.x) / 100).toFixed(1)} m`, last.x + 12, last.y - 20);
+    const apex = cam.path.reduce((top, point) => point.y < top.y ? point : top, cam.path[0]);
+    for (const [point, label] of [[apex, 'APEX'], [last, 'LAND']]) {
+      ctx.beginPath(); ctx.moveTo(point.x, point.y - 13); ctx.lineTo(point.x, point.y + 13); ctx.stroke();
+      ctx.fillText(label, point.x + 5, point.y - 16);
+    }
     ctx.restore();
   }
 }

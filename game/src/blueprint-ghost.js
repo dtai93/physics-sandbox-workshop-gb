@@ -1,7 +1,7 @@
 import { CATALOG } from './parts-catalog.js';
 
 export function drawBlueprintGhost(ctx, build, enabled) {
-  if (!enabled || !build || !build.parts.length) return;
+  if (!enabled || !build || !Array.isArray(build.parts) || !build.parts.length) return;
   ctx.save(); ctx.strokeStyle = 'rgba(107,239,244,.58)'; ctx.lineWidth = 2;
   ctx.setLineDash([8, 6]);
   for (const part of build.parts) {

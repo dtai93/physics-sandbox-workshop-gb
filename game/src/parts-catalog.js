@@ -10,5 +10,5 @@ export const CATALOG = {
   crate: { label:'CARGO CRATE',key:'9',cost:20,w:40,h:40,mass:4,strength:.1,icon:'▣' },
   blast: { label:'BLAST BARREL',key:'0',cost:34,w:36,h:48,mass:3,strength:.08,icon:'✹' },
   stone: { label:'STONE BLOCK',key:'s',cost:30,w:52,h:48,mass:9,strength:.2,icon:'⬟' },
-  piston: { label:'HYDRAULIC PISTON',key:'e',cost:44,w:72,h:24,mass:2.4,strength:.16,icon:'⇆' },
+  piston: { label:'HYDRAULIC PISTON',key:'a',cost:44,w:72,h:24,mass:2.4,strength:.16,icon:'⇆' },
 };

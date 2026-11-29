@@ -35,3 +35,12 @@ Crash forensics records ordered joint/material/load/time data and draws numbered
 STOP preserves weak-point rings; the stress ladder and leading-member kN plates show live loads.
 Truck Bridge adds a heavy delivery chassis on a mixed wood-and-steel truss; Water Tower Drop is selectable.
 The four refreshed JPEGs show bridge failure, an improved build, tower demolition, and a three-star result.
+
+V2 phase 2 adds recorded strobe silhouettes, an airborne trajectory, and a dashed as-built blueprint ghost.
+Pistons apply reversible thrust with hydraulic art; H switches between welds and rotating hinge pins.
+F runs a deterministic 60-step stress preview on a cloned build and colors predicted joint loads.
+Run comparisons persist per-level peak stress, snaps, budget, time and stars.
+Added Ravine Sprint so Water Tower Drop is challenge seven, plus a two-barrel target-zone objective.
+Level-one coaching, the ? reopen shortcut, and hover tooltips explain placement and part capabilities.
+The four 1280x800 JPEGs were regenerated from deterministic staged scenes and visually inspected.
+`main.ts` packaging was run twice; both dossier outputs had the same SHA-256 hash.

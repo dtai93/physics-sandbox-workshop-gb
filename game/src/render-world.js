@@ -38,7 +38,9 @@ export function drawWorld(ctx, world, particles, weakPoints = [], showStress = t
     const load=previewLoads?previewLoads[joint.plugin.id]||0:joint.plugin.load;
     ctx.strokeStyle=load>1?'#f05549':load>.65?'#f1bd52':'#73d99a';ctx.lineWidth=load>.65?4:3;
     ctx.beginPath();ctx.moveTo(p.x,p.y);ctx.lineTo(b.x+vb.x,b.y+vb.y);ctx.stroke();
-    ctx.fillStyle=ctx.strokeStyle;ctx.beginPath();ctx.arc(p.x,p.y,4,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=ctx.strokeStyle;
+    if(joint.plugin.mode==='hinge'){ctx.beginPath();ctx.arc(p.x,p.y,6,0,Math.PI*2);ctx.fill();ctx.strokeStyle='#f8e6bd';ctx.lineWidth=2;ctx.stroke();}
+    else {ctx.fillRect(p.x-5,p.y-5,10,10);ctx.strokeStyle='#f8e6bd';ctx.lineWidth=1;ctx.strokeRect(p.x-5,p.y-5,10,10);}
     if(showStress&&leaders.includes(joint)){
       const percent=Math.round(joint.plugin.load*100),kn=(joint.plugin.load*(joint.plugin.strength*110+12)*.08).toFixed(1);
       ctx.fillStyle='#18252b';ctx.fillRect(p.x-35,p.y-29,70,21);

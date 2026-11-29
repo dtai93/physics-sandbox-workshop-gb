@@ -5,7 +5,7 @@ export function handleScreenKey(state, key) {
     state.levelIndex = Number(key) - 1;
     return true;
   }
-  if (key === 'p' && state.screen === 'game') state.screen = 'pause';
+  if (key === 'escape' && state.screen === 'game') state.screen = 'pause';
   else if ((key === 'escape' || key === 'p') && state.screen === 'pause') state.screen = 'game';
   else if (key === 'enter' && state.screen === 'title') state.screen = 'levels';
   else if (key === 'enter' && state.screen === 'levels') state.screen = 'game';
@@ -56,7 +56,7 @@ export function drawScreens(ctx, state) {
   } else {
     const result = screen === 'result';
     const box = result ? { x: 250, y: 170, w: 780, h: 470 } : { x: 360, y: 220, w: 560, h: 280 };
-    ctx.fillStyle = '#192c39'; ctx.fillRect(box.x, box.y, box.w, box.h);
+    ctx.fillStyle = result ? 'rgba(25,44,57,.72)' : '#192c39'; ctx.fillRect(box.x, box.y, box.w, box.h);
     ctx.strokeStyle = '#f2bd66'; ctx.lineWidth = 3; ctx.strokeRect(box.x + 1, box.y + 1, box.w - 2, box.h - 2);
     ctx.fillStyle = '#f2bd66'; ctx.font = '900 39px system-ui';
     ctx.fillText(screen === 'pause' ? 'PAUSED' : screen === 'failed' ? 'TRY AGAIN' : 'GOAL REACHED!', 640, result ? 222 : 288);
@@ -70,12 +70,12 @@ export function drawScreens(ctx, state) {
       const rows = [['PEAK STRESS', 'peak', '%'], ['SNAPS', 'snaps', ''], ['BUDGET', 'budget', '$'], ['TIME', 'time', 's'], ['STARS', 'stars', '★']];
       rows.forEach(([label, key, unit], i) => {
         const y = 375 + i * 36, oldValue = previous ? previous[key] : '—', newValue = current[key];
-        ctx.fillStyle = '#fff0d0'; ctx.font = 'bold 16px system-ui'; ctx.fillText(label, 520, y);
+        ctx.fillStyle = '#fff0d0'; ctx.font = 'bold 16px system-ui';         ctx.fillText(label, 520, y);
         ctx.fillStyle = '#d1dfd9'; ctx.textAlign = 'center';
         ctx.fillText(`${oldValue}${unit}`, 420, y); ctx.fillText(`${newValue}${unit}`, 860, y);
         const improved = previous && (key === 'stars' ? newValue > oldValue : key === 'snaps' || key === 'peak' ? newValue < oldValue : false);
         ctx.fillStyle = improved ? '#75e29a' : '#f4c450';
-        ctx.fillText(previous ? (improved ? '▲ IMPROVED' : '▼') : 'FIRST RUN', 640, y);
+        ctx.fillText(previous ? (improved ? '▲' : '▼') : '•', 660, y);
         ctx.textAlign = 'left';
       });
     }

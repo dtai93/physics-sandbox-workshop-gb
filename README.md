@@ -10,15 +10,15 @@ The physics engine is Matter.js 0.20.0 (MIT), vendored locally.
 
 ## Controls
 
-Enter or click to start; choose a level with 1-7 or click its row. Click to place on the 24 px grid; use Q/E to rotate, V to move, J to pin, X to delete, and Ctrl+Z to undo. Space runs or restores the simulation; R resets, T slows time, F reverses motors, B detonates a barrel, C clears the build, P pauses, L opens level select, and M mutes.
+Enter or click to start; choose a level with 1-8 or click its row. Click to place on the 24 px grid; use Q/E to rotate, V to move, J to pin, H to toggle weld/hinge, X to delete, and Ctrl+Z to undo. Space runs or restores the simulation; A selects the piston, E actuates it, R resets, T slows time, F previews joint stress, O toggles motion ghosts, P toggles the blueprint, B detonates a barrel, C clears the build, Escape pauses, L opens level select, and M mutes.
 
 ## Parts
 
-Wood plank, steel girder, rope, wheel, motor wheel, spring strut, thruster, lift balloon, cargo crate, blast barrel and stone block. Pin nearby pieces together and test their load in simulation; stress colors and the forensic chain expose overloaded joints.
+Wood plank, steel girder, rope, wheel, motor wheel, spring strut, thruster, lift balloon, cargo crate, blast barrel, stone block and hydraulic piston. Use the H toggle to connect parts with a rotating hinge pin or rigid weld.
 
 ## Levels
 
-Gap Run sends the cart to the far flag; Topple the Tower, Cargo Lift and Long Jump test demolition, lifting and launch distance. Truck Bridge loads a mixed-material truss with a delivery truck, and Water Tower Drop rewards a controlled demolition. Free Play removes the construction budget. Earn up to three stars for completion, budget discipline and an intact build.
+Gap Run sends the cart to the far flag; Topple the Tower, Cargo Lift, Long Jump and Ravine Sprint test demolition, lifting, launch distance and speed. Truck Bridge loads a mixed-material truss with a delivery truck, and Water Tower Drop rewards a controlled demolition. Free Play removes the construction budget. Earn up to three stars for completion, budget discipline and an intact build.
 
 ## Run it
 

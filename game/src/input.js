@@ -38,7 +38,7 @@ export function installInput(canvas, state, callbacks) {
     else if (key === 'x') callbacks.erase();
     else if (key === 'z' && (event.ctrlKey || event.metaKey)) callbacks.undo();
     else if (key === 'b') callbacks.blast();
-    else if (/^[0-9]$/.test(key) || key === 's') callbacks.selectKey(key);
+    else if (/^[0-9]$/.test(key) || key === 's' || key === 'a') callbacks.selectKey(key);
     else if (key === 'v') state.selected = 'select';
     else if (key === 'j') state.selected = 'pin';
   });

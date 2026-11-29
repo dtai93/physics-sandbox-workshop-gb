@@ -26,7 +26,7 @@ const shot=new URLSearchParams(location.search).get('shot');
 const random=seededRandom(seed),particles=[];
 const strobe=createStrobeCam();
 const audio=createAudio();
-let state=createGameState(shot==='cover'||shot==='build'?4:shot==='collapse'?6:0),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
+let state=createGameState(shot==='cover'||shot==='build'||shot==='result'?4:shot==='collapse'?6:0),pointer={x:640,y:360},pinStart=null,accumulator=0,last=performance.now();
 
 function bindCollisions(){
   installCollisions(state.world,(x,y)=>burst(particles,x,y,'#d9b178',7,random));
@@ -58,7 +58,10 @@ installInput(canvas,state,{
   help:()=>{state.coachVisible=true;},
   toolbar:point=>{
     if(point.y>=725&&point.x>=1065)toggleSimulation(state);
-    else chooseToolbar(state,point);
+    else {
+      chooseToolbar(state,point);
+      if(state.selected==='girder')advanceCoach(1);
+    }
   },
   pointer:point=>{
     pointer=point;
@@ -74,6 +77,9 @@ installInput(canvas,state,{
       if(body&&pinStart&&body!==pinStart){connectParts(state.world,pinStart,body,point,state.jointMode||'weld');pinStart=null;state.banner=`${(state.jointMode||'WELD').toUpperCase()} ADDED`;}
       else if(body)pinStart=body;
       return;
+    }
+    if(state.levelIndex===6&&state.selected==='blast'&&state.world.parts.filter(part=>part.plugin.kind==='blast').length>=2){
+      state.banner='LIMIT: 2 BLAST BARRELS';state.bannerTime=1.8;return;
     }
     placePart(state,point);
     if(state.coachVisible)advanceCoach(2);
@@ -118,9 +124,11 @@ function update(){
     advanceWorld(state.world,state.slow);
     recordStrobe(strobe,state.world);
     if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
-    updateJointStress(state.world,(x,y)=>{
+    updateJointStress(state.world,(x,y,failure)=>{
       burst(particles,x,y,'#ffcf61',12,random);audio.play('snap');state.banner='JOINT SNAPPED!';state.bannerTime=1.8;
+      state.peakStress=Math.max(state.peakStress,failure.percent);
     });
+    state.peakStress=Math.max(state.peakStress,...state.world.joints.map(joint=>joint.plugin.load*100));
     if(state.screen==='game'&&updateGapGoal(state)){audio.play('goal');state.screen='result';}
   }else if(state.bannerTime>0)state.bannerTime-=STEP_MS/1000;
   updateParticles(particles,STEP_MS/1000);
@@ -143,6 +151,11 @@ function draw(){
     ctx.save();
     ctx.translate(framing.x,framing.y);
     ctx.scale(framing.scale,framing.scale);
+    if(shot==='collapse'){
+      ctx.fillStyle='rgba(117,220,140,.13)';ctx.fillRect(990,430,190,130);
+      ctx.strokeStyle='#8fe8a6';ctx.lineWidth=4;ctx.setLineDash([12,8]);ctx.strokeRect(990,430,190,130);ctx.setLineDash([]);
+      ctx.fillStyle='#e6ffe7';ctx.font='bold 20px system-ui';ctx.fillText('TARGET ZONE',1004,422);
+    }
     if(state.mode==='SIMULATE')drawBlueprintGhost(ctx,{...(state.savedBuild||{}),world:state.world},state.blueprintVisible!==false);
     drawStrobe(ctx,strobe,state.strobeVisible||state.slow||shot==='cover');
     drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE',state.mode==='BUILD'?state.previewLoads:null);
@@ -152,7 +165,7 @@ function draw(){
     drawStrobe(ctx,strobe,state.strobeVisible||state.slow||shot==='cover');
     drawWorld(ctx,state.world,particles,state.mode==='BUILD'?state.lastFailures:[],state.mode==='SIMULATE',state.mode==='BUILD'?state.previewLoads:null);
   }
-  if(state.mode==='BUILD'&&state.selected!=='select'&&state.selected!=='pin'){
+  if(state.screen==='game'&&state.mode==='BUILD'&&state.selected!=='select'&&state.selected!=='pin'){
     const spec=CATALOG[state.selected];ctx.globalAlpha=.48;ctx.fillStyle='#78ecf3';
     if(spec.radius){ctx.beginPath();ctx.arc(pointer.x,pointer.y,spec.radius,0,Math.PI*2);ctx.fill();}
     else ctx.fillRect(pointer.x-spec.w/2,pointer.y-spec.h/2,spec.w,spec.h);
@@ -165,7 +178,7 @@ function draw(){
   window.__shotReady=true;
 }
 
-if(shot)stageShot(shot,state,particles,random);
+if(shot)stageShot(shot,state,particles,random,strobe);
 if(state.shotPointer)pointer=state.shotPointer;
 function frame(now){
   if(!shot){
